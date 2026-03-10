@@ -1,0 +1,80 @@
+export type OrderStatus = 'NEW' | 'PREPARING' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED'
+export type PaymentStatus = 'PENDING' | 'PAID'
+
+export interface Shop {
+  id: string
+  name: string
+  slug: string
+}
+
+export interface Product {
+  id: string
+  name: string
+  description: string | null
+  price: number
+  image_path: string | null
+  stock: number
+}
+
+export interface DashboardProduct extends Product {
+  shop_id: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface CartItem {
+  product: Product
+  quantity: number
+}
+
+export interface OrderItem {
+  id: string
+  product_id: string
+  product_name: string
+  product_price: number
+  quantity: number
+  subtotal: number
+}
+
+export interface Order {
+  id: string
+  shop_id: string
+  order_number: number
+  status: OrderStatus
+  payment_status: PaymentStatus
+  delivery_date: string
+  delivery_time: string
+  delivery_address: string
+  sender_name: string
+  receiver_name: string
+  receiver_phone: string
+  card_message: string | null
+  payment_proof_path: string | null
+  total_amount: number
+  items: OrderItem[]
+  created_at: string
+  updated_at: string
+}
+
+export interface OrderSummary {
+  id: string
+  order_number: number
+  status: OrderStatus
+  payment_status: PaymentStatus
+  delivery_date: string
+  delivery_time: string
+  receiver_name: string
+  total_amount: number
+  created_at: string
+}
+
+export interface CheckoutFormData {
+  delivery_date: Date
+  delivery_time: Date
+  delivery_address: string
+  sender_name: string
+  receiver_name: string
+  receiver_phone: string
+  card_message?: string
+}

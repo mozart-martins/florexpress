@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+.env
+
+# Node
+node_modules/
+dist/
+.env
+
+# Uploads (local dev data)
+backend/uploads/
+
+# IDE
+.vscode/
+.idea/
+*.swp

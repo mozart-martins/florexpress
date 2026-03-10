@@ -1,0 +1,234 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useForm, Controller } from 'react-hook-form'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
+import { ptBR } from 'date-fns/locale'
+import { storefrontApi } from '../../api'
+import { useCart } from '../../contexts/CartContext'
+import type { CheckoutFormData } from '../../types'
+import { formatCurrency } from '../../utils/format'
+
+export function CheckoutPage() {
+  const { shopSlug } = useParams<{ shopSlug: string }>()
+  const { items, totalAmount, clearCart } = useCart()
+  const navigate = useNavigate()
+  const [paymentProof, setPaymentProof] = useState<File | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const { register, handleSubmit, control, formState: { errors } } = useForm<CheckoutFormData>()
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPaymentProof(e.target.files?.[0] ?? null)
+  }
+
+  const onSubmit = async (data: CheckoutFormData) => {
+    setSubmitting(true)
+    setErrorMessage(null)
+    try {
+      const order = await submitOrder(data)
+      clearCart()
+      navigate(`/${shopSlug}/confirmacao/${order.order_number}`)
+    } catch (err: unknown) {
+      const message = extractErrorMessage(err)
+      setErrorMessage(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function submitOrder(data: CheckoutFormData) {
+    const orderPayload = buildOrderPayload(data)
+    const formData = new FormData()
+    formData.append('order_data', JSON.stringify(orderPayload))
+    if (paymentProof) formData.append('payment_proof', paymentProof)
+    return storefrontApi.placeOrder(shopSlug!, formData)
+  }
+
+  function buildOrderPayload(data: CheckoutFormData) {
+    return {
+      delivery_date: data.delivery_date.toISOString().split('T')[0],
+      delivery_time: `${data.delivery_time.getHours().toString().padStart(2, '0')}:${data.delivery_time.getMinutes().toString().padStart(2, '0')}:00`,
+      delivery_address: data.delivery_address,
+      sender_name: data.sender_name,
+      receiver_name: data.receiver_name,
+      receiver_phone: data.receiver_phone,
+      card_message: data.card_message || null,
+      items: items.map((i) => ({ product_id: i.product.id, quantity: i.quantity })),
+    }
+  }
+
+  if (items.length === 0) {
+    return <div style={styles.centered}>Seu carrinho está vazio. <a href={`/${shopSlug}`}>Voltar à loja</a></div>
+  }
+
+  return (
+    <div style={styles.page}>
+      <header style={styles.header}>
+        <h1 style={styles.title}>Finalizar Pedido</h1>
+      </header>
+      <main style={styles.main}>
+        <div style={styles.summary}>
+          <h2 style={styles.sectionTitle}>Resumo do pedido</h2>
+          {items.map((item) => (
+            <div key={item.product.id} style={styles.summaryRow}>
+              <span>{item.product.name} × {item.quantity}</span>
+              <span>{formatCurrency(item.product.price * item.quantity)}</span>
+            </div>
+          ))}
+          <div style={styles.totalRow}>
+            <strong>Total</strong>
+            <strong>{formatCurrency(totalAmount)}</strong>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} style={styles.form}>
+          <h2 style={styles.sectionTitle}>Dados de entrega</h2>
+
+          <label style={styles.label}>
+            Data de entrega *
+            <Controller
+              name="delivery_date"
+              control={control}
+              rules={{ required: 'Informe a data de entrega' }}
+              render={({ field }) => (
+                <DatePicker
+                  selected={field.value}
+                  onChange={field.onChange}
+                  dateFormat="dd/MM/yyyy"
+                  locale={ptBR}
+                  minDate={new Date()}
+                  placeholderText="Selecione a data"
+                  wrapperClassName="datepicker-wrapper"
+                  customInput={<input style={styles.input} />}
+                />
+              )}
+            />
+            {errors.delivery_date && <span style={styles.error}>{errors.delivery_date.message}</span>}
+          </label>
+
+          <label style={styles.label}>
+            Horário de entrega *
+            <Controller
+              name="delivery_time"
+              control={control}
+              rules={{ required: 'Informe o horário de entrega' }}
+              render={({ field }) => (
+                <DatePicker
+                  selected={field.value}
+                  onChange={field.onChange}
+                  showTimeSelect
+                  showTimeSelectOnly
+                  timeIntervals={30}
+                  timeCaption="Horário"
+                  dateFormat="HH:mm"
+                  locale={ptBR}
+                  placeholderText="Selecione o horário"
+                  customInput={<input style={styles.input} />}
+                />
+              )}
+            />
+            {errors.delivery_time && <span style={styles.error}>{errors.delivery_time.message}</span>}
+          </label>
+
+          <label style={styles.label}>
+            Endereço de entrega *
+            <input
+              {...register('delivery_address', { required: 'Informe o endereço de entrega' })}
+              style={styles.input}
+              placeholder="Rua, número, bairro, cidade"
+            />
+            {errors.delivery_address && <span style={styles.error}>{errors.delivery_address.message}</span>}
+          </label>
+
+          <h2 style={styles.sectionTitle}>Remetente e destinatário</h2>
+
+          <label style={styles.label}>
+            Nome do remetente *
+            <input
+              {...register('sender_name', { required: 'Informe o nome do remetente' })}
+              style={styles.input}
+              placeholder="Quem está enviando"
+            />
+            {errors.sender_name && <span style={styles.error}>{errors.sender_name.message}</span>}
+          </label>
+
+          <label style={styles.label}>
+            Nome do destinatário *
+            <input
+              {...register('receiver_name', { required: 'Informe o nome do destinatário' })}
+              style={styles.input}
+              placeholder="Quem vai receber"
+            />
+            {errors.receiver_name && <span style={styles.error}>{errors.receiver_name.message}</span>}
+          </label>
+
+          <label style={styles.label}>
+            Telefone do destinatário *
+            <input
+              {...register('receiver_phone', { required: 'Informe o telefone do destinatário' })}
+              style={styles.input}
+              placeholder="(11) 99999-9999"
+            />
+            {errors.receiver_phone && <span style={styles.error}>{errors.receiver_phone.message}</span>}
+          </label>
+
+          <label style={styles.label}>
+            Mensagem do cartão (opcional)
+            <textarea
+              {...register('card_message')}
+              style={{ ...styles.input, height: '80px', resize: 'vertical' }}
+              placeholder="Escreva uma mensagem especial..."
+            />
+          </label>
+
+          <h2 style={styles.sectionTitle}>Comprovante de pagamento</h2>
+          <label style={styles.label}>
+            Enviar comprovante (JPG, PNG ou PDF, máx. 5MB)
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,.pdf"
+              onChange={handleFileChange}
+              style={styles.fileInput}
+            />
+          </label>
+
+          {errorMessage && <p style={styles.errorBlock}>{errorMessage}</p>}
+
+          <button type="submit" disabled={submitting} style={submitting ? styles.buttonDisabled : styles.button}>
+            {submitting ? 'Enviando...' : 'Confirmar pedido'}
+          </button>
+        </form>
+      </main>
+    </div>
+  )
+}
+
+function extractErrorMessage(err: unknown): string {
+  if (err && typeof err === 'object' && 'response' in err) {
+    const response = (err as { response?: { data?: { detail?: string } } }).response
+    return response?.data?.detail ?? 'Erro ao enviar pedido. Tente novamente.'
+  }
+  return 'Erro ao enviar pedido. Tente novamente.'
+}
+
+const styles = {
+  page: { minHeight: '100vh', background: '#f9fafb' },
+  header: { background: '#16a34a', color: '#fff', padding: '20px', textAlign: 'center' as const },
+  title: { margin: 0, fontSize: '1.5rem' },
+  main: { maxWidth: '640px', margin: '0 auto', padding: '24px 16px' },
+  summary: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '16px', marginBottom: '24px' },
+  summaryRow: { display: 'flex' as const, justifyContent: 'space-between' as const, padding: '4px 0', fontSize: '0.9rem' },
+  totalRow: { display: 'flex' as const, justifyContent: 'space-between' as const, padding: '8px 0 0', borderTop: '1px solid #e5e7eb', marginTop: '8px' },
+  form: { display: 'flex' as const, flexDirection: 'column' as const, gap: '16px' },
+  sectionTitle: { fontSize: '1rem', fontWeight: 600, margin: '8px 0 0', color: '#374151' },
+  label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500, color: '#374151' },
+  input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', width: '100%', boxSizing: 'border-box' as const },
+  fileInput: { fontSize: '0.875rem', marginTop: '4px' },
+  error: { color: '#ef4444', fontSize: '0.8rem' },
+  errorBlock: { color: '#ef4444', background: '#fef2f2', padding: '10px', borderRadius: '6px', fontSize: '0.875rem' },
+  button: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'pointer', fontWeight: 700, fontSize: '1rem' },
+  buttonDisabled: { backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'not-allowed', fontWeight: 700, fontSize: '1rem' },
+  centered: { display: 'flex' as const, justifyContent: 'center' as const, alignItems: 'center' as const, minHeight: '50vh', gap: '8px' },
+}
