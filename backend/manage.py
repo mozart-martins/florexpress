@@ -2,7 +2,7 @@
 CLI para onboarding manual de florists.
 
 Usage:
-    python manage.py create-shop --name "Rosas da Maria" --slug rosas-da-maria --email maria@email.com --password secret123
+    python manage.py create-shop --name "Rosas da Maria" --slug rosas-da-maria --email maria@email.com --password 123456
 """
 
 import argparse

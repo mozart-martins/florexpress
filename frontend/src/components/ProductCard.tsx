@@ -49,8 +49,10 @@ const styles = {
   },
   image: {
     width: '100%',
-    height: '200px',
-    objectFit: 'cover' as const,
+    height: '320px',
+    objectFit: 'contain' as const,
+    objectPosition: 'center',
+    background: '#f9f9f9',
   },
   body: {
     padding: '16px',
