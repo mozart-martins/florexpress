@@ -55,6 +55,7 @@ export function CheckoutPage() {
   function buildOrderPayload(data: CheckoutFormData) {
     const isDelivery = orderType === 'delivery'
     return {
+      order_type: isDelivery ? 'DELIVERY' : 'PICKUP',
       delivery_date: data.delivery_date.toISOString().split('T')[0],
       delivery_time: `${data.delivery_time.getHours().toString().padStart(2, '0')}:${data.delivery_time.getMinutes().toString().padStart(2, '0')}:00`,
       delivery_address: isDelivery ? data.delivery_address ?? null : null,

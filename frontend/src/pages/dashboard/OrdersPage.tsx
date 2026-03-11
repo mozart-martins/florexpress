@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dashboardOrdersApi } from '../../api'
 import type { OrderSummary, OrderStatus, PaymentStatus } from '../../types'
-import { OrderStatusBadge, PaymentStatusBadge } from '../../components/StatusBadges'
+import { OrderStatusBadge, PaymentStatusBadge, OrderTypeBadge } from '../../components/StatusBadges'
 import { usePolling } from '../../hooks/usePolling'
 import { formatCurrency, formatDate, formatTime } from '../../utils/format'
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../utils/labels'
@@ -74,6 +74,7 @@ export function OrdersPage() {
                 <th style={styles.th}>Pedido</th>
                 <th style={styles.th}>Destinatário</th>
                 <th style={styles.th}>Entrega / Retirada</th>
+                <th style={styles.th}>Tipo</th>
                 <th style={styles.th}>Total</th>
                 <th style={styles.th}>Status</th>
                 <th style={styles.th}>Pagamento</th>
@@ -86,6 +87,7 @@ export function OrdersPage() {
                   <td style={styles.td}>#{order.order_number}</td>
                   <td style={styles.td}>{order.receiver_name ?? 'Retirada na loja'}</td>
                   <td style={styles.td}>{formatDate(order.delivery_date)} {formatTime(order.delivery_time)}</td>
+                  <td style={styles.td}><OrderTypeBadge type={order.order_type} /></td>
                   <td style={styles.td}>{formatCurrency(order.total_amount)}</td>
                   <td style={styles.td}><OrderStatusBadge status={order.status} /></td>
                   <td style={styles.td}><PaymentStatusBadge status={order.payment_status} /></td>

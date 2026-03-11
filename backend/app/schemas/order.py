@@ -3,7 +3,7 @@ from datetime import datetime, date, time
 
 from pydantic import BaseModel, Field
 
-from app.models.order import OrderStatus, PaymentStatus
+from app.models.order import OrderStatus, PaymentStatus, OrderType
 
 
 class OrderItemRequest(BaseModel):
@@ -12,6 +12,7 @@ class OrderItemRequest(BaseModel):
 
 
 class OrderCreateRequest(BaseModel):
+    order_type: OrderType
     delivery_date: date
     delivery_time: time
     delivery_address: str | None = Field(None, max_length=500)
@@ -48,6 +49,7 @@ class OrderResponse(BaseModel):
     order_number: int
     status: OrderStatus
     payment_status: PaymentStatus
+    order_type: OrderType
     delivery_date: date
     delivery_time: time
     delivery_address: str | None
@@ -70,6 +72,7 @@ class OrderListResponse(BaseModel):
     order_number: int
     status: OrderStatus
     payment_status: PaymentStatus
+    order_type: OrderType
     delivery_date: date
     delivery_time: time
     receiver_name: str | None

@@ -1,5 +1,5 @@
-import type { OrderStatus, PaymentStatus } from '../types'
-import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS } from '../utils/labels'
+import type { OrderStatus, PaymentStatus, OrderType } from '../types'
+import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS, ORDER_TYPE_LABELS, ORDER_TYPE_COLORS } from '../utils/labels'
 
 interface Props {
   status: OrderStatus
@@ -39,6 +39,27 @@ export function PaymentStatusBadge({ status }: PaymentProps) {
       }}
     >
       {PAYMENT_STATUS_LABELS[status]}
+    </span>
+  )
+}
+
+interface OrderTypeProps {
+  type: OrderType
+}
+
+export function OrderTypeBadge({ type }: OrderTypeProps) {
+  return (
+    <span
+      style={{
+        backgroundColor: ORDER_TYPE_COLORS[type],
+        color: '#fff',
+        padding: '2px 10px',
+        borderRadius: '9999px',
+        fontSize: '0.75rem',
+        fontWeight: 600,
+      }}
+    >
+      {ORDER_TYPE_LABELS[type]}
     </span>
   )
 }

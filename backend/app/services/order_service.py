@@ -120,6 +120,7 @@ def _build_order(shop_id: str, data: OrderCreateRequest, products_by_id: dict[st
     order = Order(
         shop_id=shop_id,
         order_number=order_number,
+        order_type=data.order_type,
         delivery_date=data.delivery_date,
         delivery_time=data.delivery_time,
         delivery_address=data.delivery_address,

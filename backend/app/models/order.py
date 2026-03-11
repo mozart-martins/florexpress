@@ -22,6 +22,11 @@ class PaymentStatus(str, enum.Enum):
     PAID = "PAID"
 
 
+class OrderType(str, enum.Enum):
+    DELIVERY = "DELIVERY"
+    PICKUP = "PICKUP"
+
+
 class Order(Base):
     __tablename__ = "orders"
 
@@ -30,6 +35,7 @@ class Order(Base):
     order_number: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[OrderStatus] = mapped_column(SAEnum(OrderStatus), default=OrderStatus.NEW, nullable=False, index=True)
     payment_status: Mapped[PaymentStatus] = mapped_column(SAEnum(PaymentStatus), default=PaymentStatus.PENDING, nullable=False)
+    order_type: Mapped[OrderType] = mapped_column(SAEnum(OrderType), default=OrderType.DELIVERY, nullable=False)
     delivery_date: Mapped[date] = mapped_column(Date, nullable=False)
     delivery_time: Mapped[time] = mapped_column(Time, nullable=False)
     delivery_address: Mapped[str] = mapped_column(String(500), nullable=True)

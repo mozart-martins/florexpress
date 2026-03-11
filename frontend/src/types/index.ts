@@ -1,5 +1,6 @@
 export type OrderStatus = 'NEW' | 'PREPARING' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED'
 export type PaymentStatus = 'PENDING' | 'PAID'
+export type OrderType = 'DELIVERY' | 'PICKUP'
 
 export interface Shop {
   id: string
@@ -44,6 +45,7 @@ export interface Order {
   order_number: number
   status: OrderStatus
   payment_status: PaymentStatus
+  order_type: OrderType
   delivery_date: string
   delivery_time: string
   delivery_address: string | null
@@ -64,6 +66,7 @@ export interface OrderSummary {
   order_number: number
   status: OrderStatus
   payment_status: PaymentStatus
+  order_type: OrderType
   delivery_date: string
   delivery_time: string
   receiver_name: string | null
