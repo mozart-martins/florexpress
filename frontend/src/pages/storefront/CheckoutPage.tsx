@@ -17,6 +17,7 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [shop, setShop] = useState<Shop | null>(null)
+  const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery')
 
   useEffect(() => {
     storefrontApi.getShop(shopSlug!).then(setShop).catch(() => {})
@@ -52,13 +53,15 @@ export function CheckoutPage() {
   }
 
   function buildOrderPayload(data: CheckoutFormData) {
+    const isDelivery = orderType === 'delivery'
     return {
       delivery_date: data.delivery_date.toISOString().split('T')[0],
       delivery_time: `${data.delivery_time.getHours().toString().padStart(2, '0')}:${data.delivery_time.getMinutes().toString().padStart(2, '0')}:00`,
-      delivery_address: data.delivery_address,
+      delivery_address: isDelivery ? data.delivery_address ?? null : null,
       sender_name: data.sender_name,
-      receiver_name: data.receiver_name,
-      receiver_phone: data.receiver_phone,
+      sender_phone: data.sender_phone,
+      receiver_name: isDelivery ? data.receiver_name ?? null : null,
+      receiver_phone: isDelivery ? data.receiver_phone ?? null : null,
       card_message: data.card_message || null,
       items: items.map((i) => ({ product_id: i.product.id, quantity: i.quantity })),
     }
@@ -89,10 +92,24 @@ export function CheckoutPage() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} style={styles.form}>
-          <h2 style={styles.sectionTitle}>Dados de entrega</h2>
+          <h2 style={styles.sectionTitle}>Tipo do pedido</h2>
+          <div style={styles.orderTypeRow}>
+            <label style={styles.radioLabel}>
+              <input type="radio" value="delivery" checked={orderType === 'delivery'} onChange={() => setOrderType('delivery')} />
+              Entrega
+            </label>
+            <label style={styles.radioLabel}>
+              <input type="radio" value="pickup" checked={orderType === 'pickup'} onChange={() => setOrderType('pickup')} />
+              Retirada na loja
+            </label>
+          </div>
+
+          <h2 style={styles.sectionTitle}>
+            {orderType === 'delivery' ? 'Dados de entrega' : 'Dados da retirada'}
+          </h2>
 
           <label style={styles.label}>
-            Data de entrega *
+            {orderType === 'delivery' ? 'Data de entrega *' : 'Data da retirada *'}
             <Controller
               name="delivery_date"
               control={control}
@@ -114,7 +131,7 @@ export function CheckoutPage() {
           </label>
 
           <label style={styles.label}>
-            Horário de entrega *
+            {orderType === 'delivery' ? 'Horário de entrega *' : 'Horário da retirada *'}
             <Controller
               name="delivery_time"
               control={control}
@@ -137,22 +154,24 @@ export function CheckoutPage() {
             {errors.delivery_time && <span style={styles.error}>{errors.delivery_time.message}</span>}
           </label>
 
-          <label style={styles.label}>
-            Endereço de entrega *
-            <input
-              {...register('delivery_address', { required: 'Informe o endereço de entrega' })}
-              style={styles.input}
-              placeholder="Rua, número, bairro, cidade"
-            />
-            {errors.delivery_address && <span style={styles.error}>{errors.delivery_address.message}</span>}
-          </label>
+          {orderType === 'delivery' && (
+            <label style={styles.label}>
+              Endereço de entrega *
+              <input
+                {...register('delivery_address', { required: orderType === 'delivery' ? 'Informe o endereço de entrega' : false })}
+                style={styles.input}
+                placeholder="Rua, número, bairro, cidade"
+              />
+              {errors.delivery_address && <span style={styles.error}>{errors.delivery_address.message}</span>}
+            </label>
+          )}
 
-          <h2 style={styles.sectionTitle}>Remetente e destinatário</h2>
+          <h2 style={styles.sectionTitle}>Remetente{orderType === 'delivery' ? ' e destinatário' : ''}</h2>
 
           <label style={styles.label}>
-            Nome do remetente *
+            Nome de quem envia *
             <input
-              {...register('sender_name', { required: 'Informe o nome do remetente' })}
+              {...register('sender_name', { required: 'Informe o nome de quem envia' })}
               style={styles.input}
               placeholder="Quem está enviando"
             />
@@ -160,24 +179,40 @@ export function CheckoutPage() {
           </label>
 
           <label style={styles.label}>
-            Nome do destinatário *
+            Telefone de quem envia *
             <input
-              {...register('receiver_name', { required: 'Informe o nome do destinatário' })}
-              style={styles.input}
-              placeholder="Quem vai receber"
-            />
-            {errors.receiver_name && <span style={styles.error}>{errors.receiver_name.message}</span>}
-          </label>
-
-          <label style={styles.label}>
-            Telefone do destinatário *
-            <input
-              {...register('receiver_phone', { required: 'Informe o telefone do destinatário' })}
+              {...register('sender_phone', { required: 'Informe o telefone de quem envia' })}
               style={styles.input}
               placeholder="(11) 99999-9999"
+              type="tel"
             />
-            {errors.receiver_phone && <span style={styles.error}>{errors.receiver_phone.message}</span>}
+            {errors.sender_phone && <span style={styles.error}>{errors.sender_phone.message}</span>}
           </label>
+
+          {orderType === 'delivery' && (
+            <>
+              <label style={styles.label}>
+                Nome do destinatário *
+                <input
+                  {...register('receiver_name', { required: orderType === 'delivery' ? 'Informe o nome do destinatário' : false })}
+                  style={styles.input}
+                  placeholder="Quem vai receber"
+                />
+                {errors.receiver_name && <span style={styles.error}>{errors.receiver_name.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Telefone do destinatário *
+                <input
+                  {...register('receiver_phone', { required: orderType === 'delivery' ? 'Informe o telefone do destinatário' : false })}
+                  style={styles.input}
+                  placeholder="(11) 99999-9999"
+                  type="tel"
+                />
+                {errors.receiver_phone && <span style={styles.error}>{errors.receiver_phone.message}</span>}
+              </label>
+            </>
+          )}
 
           <label style={styles.label}>
             Mensagem do cartão (opcional)
@@ -255,6 +290,8 @@ const styles = {
   button: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'pointer', fontWeight: 700, fontSize: '1rem' },
   buttonDisabled: { backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'not-allowed', fontWeight: 700, fontSize: '1rem' },
   centered: { display: 'flex' as const, justifyContent: 'center' as const, alignItems: 'center' as const, minHeight: '50vh', gap: '8px' },
+  orderTypeRow: { display: 'flex' as const, gap: '24px' },
+  radioLabel: { display: 'flex' as const, alignItems: 'center' as const, gap: '6px', fontSize: '0.9rem', fontWeight: 500, cursor: 'pointer' },
   pixBox: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '12px 16px', display: 'flex' as const, flexDirection: 'column' as const, gap: '4px' },
   pixLabel: { fontSize: '0.75rem', fontWeight: 600, color: '#15803d', textTransform: 'uppercase' as const, letterSpacing: '0.05em' },
   pixRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '8px' },

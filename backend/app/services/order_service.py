@@ -124,6 +124,7 @@ def _build_order(shop_id: str, data: OrderCreateRequest, products_by_id: dict[st
         delivery_time=data.delivery_time,
         delivery_address=data.delivery_address,
         sender_name=data.sender_name,
+        sender_phone=data.sender_phone,
         receiver_name=data.receiver_name,
         receiver_phone=data.receiver_phone,
         card_message=data.card_message,

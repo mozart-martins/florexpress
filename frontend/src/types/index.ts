@@ -46,10 +46,11 @@ export interface Order {
   payment_status: PaymentStatus
   delivery_date: string
   delivery_time: string
-  delivery_address: string
+  delivery_address: string | null
   sender_name: string
-  receiver_name: string
-  receiver_phone: string
+  sender_phone: string | null
+  receiver_name: string | null
+  receiver_phone: string | null
   card_message: string | null
   payment_proof_path: string | null
   total_amount: number
@@ -65,17 +66,19 @@ export interface OrderSummary {
   payment_status: PaymentStatus
   delivery_date: string
   delivery_time: string
-  receiver_name: string
+  receiver_name: string | null
   total_amount: number
   created_at: string
 }
 
 export interface CheckoutFormData {
+  order_type: 'delivery' | 'pickup'
   delivery_date: Date
   delivery_time: Date
-  delivery_address: string
+  delivery_address?: string
   sender_name: string
-  receiver_name: string
-  receiver_phone: string
+  sender_phone: string
+  receiver_name?: string
+  receiver_phone?: string
   card_message?: string
 }

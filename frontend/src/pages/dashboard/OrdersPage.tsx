@@ -73,7 +73,7 @@ export function OrdersPage() {
               <tr>
                 <th style={styles.th}>Pedido</th>
                 <th style={styles.th}>Destinatário</th>
-                <th style={styles.th}>Entrega</th>
+                <th style={styles.th}>Entrega / Retirada</th>
                 <th style={styles.th}>Total</th>
                 <th style={styles.th}>Status</th>
                 <th style={styles.th}>Pagamento</th>
@@ -84,7 +84,7 @@ export function OrdersPage() {
               {orders.map((order) => (
                 <tr key={order.id} style={styles.row}>
                   <td style={styles.td}>#{order.order_number}</td>
-                  <td style={styles.td}>{order.receiver_name}</td>
+                  <td style={styles.td}>{order.receiver_name ?? 'Retirada na loja'}</td>
                   <td style={styles.td}>{formatDate(order.delivery_date)} {formatTime(order.delivery_time)}</td>
                   <td style={styles.td}>{formatCurrency(order.total_amount)}</td>
                   <td style={styles.td}><OrderStatusBadge status={order.status} /></td>

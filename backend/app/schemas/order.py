@@ -14,10 +14,11 @@ class OrderItemRequest(BaseModel):
 class OrderCreateRequest(BaseModel):
     delivery_date: date
     delivery_time: time
-    delivery_address: str = Field(..., min_length=5, max_length=500)
+    delivery_address: str | None = Field(None, max_length=500)
     sender_name: str = Field(..., min_length=1, max_length=120)
-    receiver_name: str = Field(..., min_length=1, max_length=120)
-    receiver_phone: str = Field(..., min_length=8, max_length=20)
+    sender_phone: str = Field(..., min_length=8, max_length=20)
+    receiver_name: str | None = Field(None, max_length=120)
+    receiver_phone: str | None = Field(None, max_length=20)
     card_message: str | None = Field(None, max_length=500)
     items: list[OrderItemRequest] = Field(..., min_length=1)
 
@@ -49,10 +50,11 @@ class OrderResponse(BaseModel):
     payment_status: PaymentStatus
     delivery_date: date
     delivery_time: time
-    delivery_address: str
+    delivery_address: str | None
     sender_name: str
-    receiver_name: str
-    receiver_phone: str
+    sender_phone: str | None
+    receiver_name: str | None
+    receiver_phone: str | None
     card_message: str | None
     payment_proof_path: str | None
     total_amount: Decimal
@@ -70,7 +72,7 @@ class OrderListResponse(BaseModel):
     payment_status: PaymentStatus
     delivery_date: date
     delivery_time: time
-    receiver_name: str
+    receiver_name: str | None
     total_amount: Decimal
     created_at: datetime
 
