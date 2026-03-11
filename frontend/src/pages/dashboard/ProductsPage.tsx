@@ -181,7 +181,7 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
           </label>
           <label style={styles.label}>
             Preço (R$) *
-            <input type="number" step="0.01" min="0.01" value={price} onChange={(e) => setPrice(e.target.value)} style={styles.input} required />
+            <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} style={styles.input} required />
           </label>
           {!isEditMode && (
             <label style={styles.label}>

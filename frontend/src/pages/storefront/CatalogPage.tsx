@@ -46,7 +46,7 @@ export function CatalogPage() {
         ) : (
           <div style={styles.grid}>
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} shopPhone={shop?.phone ?? null} />
             ))}
           </div>
         )}

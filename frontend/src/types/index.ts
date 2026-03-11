@@ -6,6 +6,7 @@ export interface Shop {
   id: string
   name: string
   slug: string
+  phone: string | null
   pix_key: string | null
 }
 

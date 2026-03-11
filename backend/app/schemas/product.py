@@ -7,14 +7,14 @@ from pydantic import BaseModel, Field
 class ProductCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     description: str | None = None
-    price: Decimal = Field(..., gt=0, decimal_places=2)
+    price: Decimal = Field(..., ge=0, decimal_places=2)
     stock: int = Field(0, ge=0)
 
 
 class ProductUpdateRequest(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
-    price: Decimal | None = Field(None, gt=0, decimal_places=2)
+    price: Decimal | None = Field(None, ge=0, decimal_places=2)
 
 
 class StockAdjustmentRequest(BaseModel):
