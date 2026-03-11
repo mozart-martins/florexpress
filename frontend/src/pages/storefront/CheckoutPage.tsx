@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import DatePicker from 'react-datepicker'
@@ -6,7 +6,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { ptBR } from 'date-fns/locale'
 import { storefrontApi } from '../../api'
 import { useCart } from '../../contexts/CartContext'
-import type { CheckoutFormData } from '../../types'
+import type { CheckoutFormData, Shop } from '../../types'
 import { formatCurrency } from '../../utils/format'
 
 export function CheckoutPage() {
@@ -16,6 +16,11 @@ export function CheckoutPage() {
   const [paymentProof, setPaymentProof] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [shop, setShop] = useState<Shop | null>(null)
+
+  useEffect(() => {
+    storefrontApi.getShop(shopSlug!).then(setShop).catch(() => {})
+  }, [shopSlug])
 
   const { register, handleSubmit, control, formState: { errors } } = useForm<CheckoutFormData>()
 
@@ -184,6 +189,25 @@ export function CheckoutPage() {
           </label>
 
           <h2 style={styles.sectionTitle}>Comprovante de pagamento</h2>
+          {shop?.pix_key && (
+            <div style={styles.pixBox}>
+              <span style={styles.pixLabel}>Chave Pix</span>
+              <div style={styles.pixRow}>
+                <span style={styles.pixValue}>{shop.pix_key}</span>
+                <button
+                  type="button"
+                  title="Copiar chave Pix"
+                  style={styles.copyBtn}
+                  onClick={() => navigator.clipboard.writeText(shop.pix_key!)}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          )}
           <label style={styles.label}>
             Enviar comprovante (JPG, PNG ou PDF, máx. 5MB)
             <input
@@ -231,4 +255,9 @@ const styles = {
   button: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'pointer', fontWeight: 700, fontSize: '1rem' },
   buttonDisabled: { backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'not-allowed', fontWeight: 700, fontSize: '1rem' },
   centered: { display: 'flex' as const, justifyContent: 'center' as const, alignItems: 'center' as const, minHeight: '50vh', gap: '8px' },
+  pixBox: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '12px 16px', display: 'flex' as const, flexDirection: 'column' as const, gap: '4px' },
+  pixLabel: { fontSize: '0.75rem', fontWeight: 600, color: '#15803d', textTransform: 'uppercase' as const, letterSpacing: '0.05em' },
+  pixRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '8px' },
+  pixValue: { fontSize: '0.95rem', color: '#111827', flex: 1 },
+  copyBtn: { background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', padding: '4px', display: 'flex' as const, alignItems: 'center' as const },
 }

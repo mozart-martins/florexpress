@@ -5,6 +5,7 @@ export interface Shop {
   id: string
   name: string
   slug: string
+  pix_key: string | null
 }
 
 export interface Product {
