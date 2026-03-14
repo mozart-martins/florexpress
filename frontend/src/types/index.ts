@@ -86,3 +86,18 @@ export interface CheckoutFormData {
   receiver_phone?: string
   card_message?: string
 }
+
+export interface SignupPayload {
+  name: string
+  city: string
+  phone: string
+  pix_key: string
+  email: string
+  password: string
+}
+
+export interface SignupResponse {
+  access_token: string
+  token_type: string
+  slug: string
+}

@@ -15,6 +15,7 @@ class Shop(Base):
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
     phone: Mapped[str] = mapped_column(String(20), nullable=False)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
     pix_key: Mapped[str | None] = mapped_column(String(140), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

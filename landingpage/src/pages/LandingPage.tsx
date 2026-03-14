@@ -198,7 +198,7 @@ export default function LandingPage() {
                 { step: 1, title: "Cliente escolhe o produto", icon: "🛒" },
                 { step: 2, title: "Informa data e endereço", icon: "📍" },
                 { step: 3, title: "Adiciona mensagem", icon: "💌" },
-                { step: 4, title: "Envia comprovante", icon: "🧾" },
+                { step: 4, title: "Envia comprovante (Taxa 0)", icon: "🧾" },
               ].map((item) => (
                 <div key={item.step} className="relative z-10 flex flex-col items-center gap-4 w-full md:w-1/4">
                   <div className="w-20 h-20 rounded-2xl bg-white border-2 border-green-100 shadow-xl shadow-green-900/5 flex items-center justify-center text-3xl">

@@ -4,6 +4,7 @@ import { CartProvider } from './contexts/CartContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
 
 import { LoginPage } from './pages/dashboard/LoginPage'
+import { SignupPage } from './pages/dashboard/SignupPage'
 import { DashboardLayout } from './pages/dashboard/DashboardLayout'
 import { OrdersPage } from './pages/dashboard/OrdersPage'
 import { OrderDetailPage } from './pages/dashboard/OrderDetailPage'
@@ -35,6 +36,7 @@ export function App() {
 
           {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/cadastro" element={<SignupPage />} />
 
           {/* Dashboard (protected) */}
           <Route

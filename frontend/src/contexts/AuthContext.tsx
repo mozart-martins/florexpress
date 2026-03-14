@@ -4,6 +4,7 @@ import { authApi } from '../api'
 interface AuthContextValue {
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithToken: (token: string) => void
   logout: () => void
 }
 
@@ -20,13 +21,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthenticated(true)
   }, [])
 
+  const loginWithToken = useCallback((token: string) => {
+    localStorage.setItem('access_token', token)
+    setIsAuthenticated(true)
+  }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem('access_token')
     setIsAuthenticated(false)
   }, [])
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, login, loginWithToken, logout }}>
       {children}
     </AuthContext.Provider>
   )

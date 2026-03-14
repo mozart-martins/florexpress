@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 
 export function LoginPage() {
@@ -56,6 +56,10 @@ export function LoginPage() {
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
+        <p style={styles.linkText}>
+          Ainda não tem uma conta?{' '}
+          <Link to="/cadastro" style={styles.link}>Criar conta gratuita</Link>
+        </p>
       </div>
     </div>
   )
@@ -72,4 +76,6 @@ const styles = {
   error: { color: '#ef4444', fontSize: '0.85rem', margin: 0 },
   btn: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '1rem' },
   btnDisabled: { backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '6px', padding: '10px', fontWeight: 700, cursor: 'not-allowed', fontSize: '1rem' },
+  linkText: { marginTop: '16px', textAlign: 'center' as const, fontSize: '0.85rem', color: '#6b7280' },
+  link: { color: '#16a34a', fontWeight: 600, textDecoration: 'none' },
 }

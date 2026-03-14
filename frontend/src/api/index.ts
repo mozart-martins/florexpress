@@ -1,5 +1,5 @@
 import apiClient from './client'
-import type { Shop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus } from '../types'
+import type { Shop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus, SignupPayload, SignupResponse } from '../types'
 
 export const storefrontApi = {
   getShop: (slug: string) =>
@@ -15,6 +15,11 @@ export const storefrontApi = {
 export const authApi = {
   login: (email: string, password: string) =>
     apiClient.post<{ access_token: string }>('/auth/login', { email, password }).then((r) => r.data),
+}
+
+export const signupApi = {
+  signup: (data: SignupPayload) =>
+    apiClient.post<SignupResponse>('/auth/signup', data).then((r) => r.data),
 }
 
 export const dashboardProductsApi = {
