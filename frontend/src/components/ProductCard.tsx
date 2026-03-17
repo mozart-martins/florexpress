@@ -1,3 +1,4 @@
+import { ShoppingCart, MessageCircle, Info } from 'lucide-react'
 import type { Product } from '../types'
 import { useCart } from '../contexts/CartContext'
 import { formatCurrency } from '../utils/format'
@@ -12,139 +13,127 @@ function buildWhatsAppUrl(phone: string, productName: string): string {
   return `https://wa.me/${phone}?text=${message}`
 }
 
+function resolveImageUrl(imagePath: string | null): string | undefined {
+  return imagePath ? `/uploads/${imagePath}` : undefined
+}
+
 export function ProductCard({ product, shopPhone }: Props) {
   const { addItem, items } = useCart()
+
   const cartItem = items.find((i) => i.product.id === product.id)
+  const inCart = !!cartItem
+  const cartQty = cartItem?.quantity ?? 0
+
   const isOutOfStock = product.stock === 0
   const isPriceOnConsultation = Number(product.price) === 0
 
+  const imageUrl = resolveImageUrl(product.image_path)
+
   return (
-    <div style={styles.card}>
-      {product.image_path && (
-        <img
-          src={`/uploads/${product.image_path}`}
-          alt={product.name}
-          style={styles.image}
-        />
-      )}
-      <div style={styles.body}>
-        <h3 style={styles.name}>{product.name}</h3>
-        {product.description && <p style={styles.description}>{product.description}</p>}
-        <div style={styles.footer}>
-          {isPriceOnConsultation ? (
-            <div style={styles.columnLayout}>
-              <span style={styles.consultationLabel}>Preço sob consulta</span>
-              {shopPhone && (
-                <a
-                  href={buildWhatsAppUrl(shopPhone, product.name)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={styles.whatsappButton}
-                >
-                  Consultar preço no WhatsApp
-                </a>
-              )}
+    <div className="group relative bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_4px_24px_0_rgba(22,163,74,0.06),0_1.5px_6px_0_rgba(0,0,0,0.04)] hover:shadow-[0_12px_40px_0_rgba(22,163,74,0.12),0_4px_16px_0_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 ease-out h-full">
+
+      {/* Image Area */}
+      <div className="relative overflow-hidden bg-[#ffffff] h-[280px] shrink-0">
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt={product.name}
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        )}
+
+        {/* Stock Badge */}
+        {isOutOfStock && (
+          <div className="absolute top-4 left-4 bg-gray-900/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full z-10 shadow-lg">
+            Sem estoque
+          </div>
+        )}
+
+        {/* Cart Badge */}
+        {inCart && !isOutOfStock && (
+          <div className="absolute top-4 right-4 bg-[#16a34a] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 z-10 shadow-lg">
+            <ShoppingCart className="w-3.5 h-3.5" />
+            {cartQty}
+          </div>
+        )}
+
+        {/* Gradient overlay */}
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      </div>
+
+      {/* Body Area */}
+      <div className="flex flex-col flex-1 p-6 gap-3">
+        <h3 className="font-display text-xl font-bold text-[#111827] leading-snug m-0">
+          {product.name}
+        </h3>
+
+        {product.description && (
+          <p className="text-[#6b7280] text-sm leading-relaxed m-0 line-clamp-2 flex-1">
+            {product.description}
+          </p>
+        )}
+
+        <div className="h-px bg-[#e5e7eb] my-2" />
+
+        {/* Footer / Actions Area */}
+        {isPriceOnConsultation ? (
+          <div className="flex flex-col gap-3 mt-auto">
+            <span className="text-sm text-[#6b7280] italic font-medium flex items-center gap-1.5">
+              <Info className="w-4 h-4" />
+              Preço sob consulta
+            </span>
+            {shopPhone && (
+              <a
+                href={buildWhatsAppUrl(shopPhone, product.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 text-white text-sm font-semibold py-3 px-4 rounded-xl transition-all duration-200 bg-[#25d366] hover:bg-[#20bd5a] shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Consultar preço no WhatsApp
+              </a>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 mt-auto">
+            <div className="flex items-baseline gap-1">
+              <span className="font-bold text-[#16a34a] text-2xl tracking-tight">
+                {formatCurrency(product.price)}
+              </span>
             </div>
-          ) : (
-            <>
-              <span style={styles.price}>{formatCurrency(product.price)}</span>
-              <div style={styles.columnLayout}>
-                <button
-                  onClick={() => addItem(product)}
-                  disabled={isOutOfStock}
-                  style={isOutOfStock ? styles.buttonDisabled : styles.button}
-                >
-                  {isOutOfStock ? 'Sem estoque' : cartItem ? `No carrinho (${cartItem.quantity})` : 'Adicionar'}
-                </button>
-                {shopPhone && !isOutOfStock && (
-                  <a
-                    href={buildWhatsAppUrl(shopPhone, product.name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={styles.whatsappButton}
-                  >
-                    Consultar no WhatsApp
-                  </a>
-                )}
-              </div>
-            </>
-          )}
-        </div>
+
+            <button
+              onClick={() => addItem(product)}
+              disabled={isOutOfStock}
+              className={[
+                'flex items-center justify-center gap-2 text-sm font-semibold py-3 px-4 rounded-xl transition-all duration-300',
+                isOutOfStock
+                  ? 'bg-[#f3f4f6] text-[#6b7280] cursor-not-allowed'
+                  : 'bg-[#16a34a] text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 hover:bg-[#15803d]',
+              ].join(' ')}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              {isOutOfStock
+                ? 'Sem estoque'
+                : inCart
+                  ? 'Adicionar mais (+)'
+                  : 'Adicionar ao carrinho'}
+            </button>
+
+            {shopPhone && !isOutOfStock && (
+              <a
+                href={buildWhatsAppUrl(shopPhone, product.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 text-sm font-semibold py-3 px-4 rounded-xl border-2 border-[#16a34a]/20 bg-[#16a34a]/5 text-[#16a34a] transition-all duration-200 hover:bg-[#16a34a]/10 hover:border-[#16a34a]/30"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Consultar no WhatsApp
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
-}
-
-const styles = {
-  card: {
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    overflow: 'hidden' as const,
-    display: 'flex' as const,
-    flexDirection: 'column' as const,
-    background: '#fff',
-  },
-  image: {
-    width: '100%',
-    height: '320px',
-    objectFit: 'contain' as const,
-    objectPosition: 'center',
-    background: '#f9f9f9',
-  },
-  body: {
-    padding: '16px',
-    display: 'flex' as const,
-    flexDirection: 'column' as const,
-    gap: '8px',
-    flex: 1,
-  },
-  name: { margin: 0, fontSize: '1rem', fontWeight: 600 },
-  description: { margin: 0, fontSize: '0.875rem', color: '#6b7280', flex: 1 },
-  footer: {
-    marginTop: '8px',
-  },
-  columnLayout: {
-    display: 'flex' as const,
-    flexDirection: 'column' as const,
-    gap: '6px',
-  },
-  consultationLabel: {
-    fontWeight: 600,
-    fontSize: '0.95rem',
-    color: '#6b7280',
-    fontStyle: 'italic' as const,
-  },
-  price: { fontWeight: 700, fontSize: '1.1rem', color: '#16a34a' },
-  button: {
-    backgroundColor: '#16a34a',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '6px',
-    padding: '8px 14px',
-    cursor: 'pointer',
-    fontSize: '0.875rem',
-  },
-  buttonDisabled: {
-    backgroundColor: '#d1d5db',
-    color: '#9ca3af',
-    border: 'none',
-    borderRadius: '6px',
-    padding: '8px 14px',
-    cursor: 'not-allowed',
-    fontSize: '0.875rem',
-  },
-  whatsappButton: {
-    display: 'inline-block' as const,
-    backgroundColor: '#25d366',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '6px',
-    padding: '8px 14px',
-    cursor: 'pointer',
-    fontSize: '0.875rem',
-    fontWeight: 600,
-    textDecoration: 'none',
-    width: '100%',
-    textAlign: 'center' as const,
-  },
 }
