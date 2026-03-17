@@ -59,10 +59,37 @@ export function OrderDetailPage() {
         <section style={styles.card}>
           <h2 style={styles.sectionTitle}>Entrega</h2>
           <p><strong>Data:</strong> {formatDate(order.delivery_date)} às {formatTime(order.delivery_time)}</p>
-          <p><strong>Endereço:</strong> {order.delivery_address}</p>
-          <p><strong>Destinatário:</strong> {order.receiver_name}</p>
-          <p><strong>Telefone:</strong> {order.receiver_phone}</p>
-          <p><strong>Remetente:</strong> {order.sender_name}</p>
+          {order.order_type === 'DELIVERY' ? (
+            <div>
+              <strong>Endereço:</strong>
+              <address style={styles.address}>
+                {order.delivery_street}, {order.delivery_number}<br />
+                {order.delivery_complement && <>{order.delivery_complement}<br /></>}
+                {order.delivery_neighborhood}<br />
+                {order.delivery_city} - {order.delivery_state}<br />
+                CEP {order.delivery_zip_code}
+              </address>
+              {order.delivery_notes && <p><strong>Observações:</strong> {order.delivery_notes}</p>}
+            </div>
+          ) : (
+            <p><strong>Tipo:</strong> Retirada na loja</p>
+          )}
+
+          {order.order_type === 'DELIVERY' ? (
+            <div>
+              <p><strong>Destinatário:</strong> {order.receiver_name}</p>
+              <p><strong>Telefone do destinatário:</strong> {order.receiver_phone}</p>
+              <p><strong>Remetente:</strong> {order.sender_name}</p>
+              <p><strong>Telefone do remetente:</strong> {order.sender_phone}</p>
+            </div>
+          ) : (
+            <div>
+              <p><strong>Cliente:</strong> {order.sender_name}</p>
+              <p><strong>Telefone:</strong> {order.sender_phone}</p>
+            </div>
+          )}
+
+          
           {order.card_message && <p><strong>Mensagem:</strong> {order.card_message}</p>}
         </section>
 
@@ -134,6 +161,7 @@ const styles = {
   grid: { display: 'grid' as const, gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: '16px' },
   card: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '20px' },
   sectionTitle: { fontSize: '0.95rem', fontWeight: 600, margin: '0 0 12px', color: '#374151' },
+  address: { fontStyle: 'normal' as const, lineHeight: '1.6', margin: '4px 0 8px', fontSize: '0.875rem' },
   itemRow: { display: 'flex' as const, justifyContent: 'space-between' as const, padding: '4px 0', fontSize: '0.875rem' },
   totalRow: { display: 'flex' as const, justifyContent: 'space-between' as const, padding: '8px 0 0', borderTop: '1px solid #e5e7eb', marginTop: '8px' },
   statusButtons: { display: 'flex' as const, flexWrap: 'wrap' as const, gap: '8px' },

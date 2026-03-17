@@ -18,15 +18,41 @@ export function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [shop, setShop] = useState<Shop | null>(null)
   const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery')
+  const [cepLoading, setCepLoading] = useState(false)
+  const [cepError, setCepError] = useState<string | null>(null)
 
   useEffect(() => {
     storefrontApi.getShop(shopSlug!).then(setShop).catch(() => {})
   }, [shopSlug])
 
-  const { register, handleSubmit, control, formState: { errors } } = useForm<CheckoutFormData>()
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<CheckoutFormData>()
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPaymentProof(e.target.files?.[0] ?? null)
+  }
+
+  const handleCepChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digits = e.target.value.replace(/\D/g, '')
+    setValue('delivery_zip_code', digits)
+    setCepError(null)
+    if (digits.length !== 8) return
+    setCepLoading(true)
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${digits}/json/`)
+      const data = await response.json()
+      if (data.erro) {
+        setCepError('CEP não encontrado.')
+        return
+      }
+      setValue('delivery_street', data.logradouro ?? '')
+      setValue('delivery_neighborhood', data.bairro ?? '')
+      setValue('delivery_city', data.localidade ?? '')
+      setValue('delivery_state', data.uf ?? '')
+    } catch {
+      setCepError('Erro ao buscar o CEP. Tente novamente.')
+    } finally {
+      setCepLoading(false)
+    }
   }
 
   const onSubmit = async (data: CheckoutFormData) => {
@@ -58,7 +84,14 @@ export function CheckoutPage() {
       order_type: isDelivery ? 'DELIVERY' : 'PICKUP',
       delivery_date: data.delivery_date.toISOString().split('T')[0],
       delivery_time: `${data.delivery_time.getHours().toString().padStart(2, '0')}:${data.delivery_time.getMinutes().toString().padStart(2, '0')}:00`,
-      delivery_address: isDelivery ? data.delivery_address ?? null : null,
+      delivery_zip_code: isDelivery ? data.delivery_zip_code ?? null : null,
+      delivery_street: isDelivery ? data.delivery_street ?? null : null,
+      delivery_number: isDelivery ? data.delivery_number ?? null : null,
+      delivery_neighborhood: isDelivery ? data.delivery_neighborhood ?? null : null,
+      delivery_city: isDelivery ? data.delivery_city ?? null : null,
+      delivery_state: isDelivery ? data.delivery_state ?? null : null,
+      delivery_complement: isDelivery ? data.delivery_complement ?? null : null,
+      delivery_notes: isDelivery ? data.delivery_notes ?? null : null,
       sender_name: data.sender_name,
       sender_phone: data.sender_phone,
       receiver_name: isDelivery ? data.receiver_name ?? null : null,
@@ -156,15 +189,93 @@ export function CheckoutPage() {
           </label>
 
           {orderType === 'delivery' && (
-            <label style={styles.label}>
-              Endereço de entrega *
-              <input
-                {...register('delivery_address', { required: orderType === 'delivery' ? 'Informe o endereço de entrega' : false })}
-                style={styles.input}
-                placeholder="Rua, número, bairro, cidade"
-              />
-              {errors.delivery_address && <span style={styles.error}>{errors.delivery_address.message}</span>}
-            </label>
+            <>
+              <h2 style={styles.sectionTitle}>Endereço de entrega</h2>
+
+              <label style={styles.label}>
+                CEP *
+                <input
+                  {...register('delivery_zip_code', { required: 'Informe o CEP' })}
+                  style={styles.input}
+                  placeholder="00000000"
+                  inputMode="numeric"
+                  maxLength={8}
+                  onChange={handleCepChange}
+                />
+                {cepLoading && <span style={styles.hint}>Buscando endereço...</span>}
+                {cepError && <span style={styles.error}>{cepError}</span>}
+                {errors.delivery_zip_code && <span style={styles.error}>{errors.delivery_zip_code.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Rua *
+                <input
+                  {...register('delivery_street', { required: 'Informe a rua' })}
+                  style={styles.input}
+                  placeholder="Nome da rua"
+                />
+                {errors.delivery_street && <span style={styles.error}>{errors.delivery_street.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Número *
+                <input
+                  {...register('delivery_number', { required: 'Informe o número' })}
+                  style={styles.input}
+                  placeholder="Ex: 120"
+                />
+                {errors.delivery_number && <span style={styles.error}>{errors.delivery_number.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Bairro *
+                <input
+                  {...register('delivery_neighborhood', { required: 'Informe o bairro' })}
+                  style={styles.input}
+                  placeholder="Nome do bairro"
+                />
+                {errors.delivery_neighborhood && <span style={styles.error}>{errors.delivery_neighborhood.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Cidade *
+                <input
+                  {...register('delivery_city', { required: 'Informe a cidade' })}
+                  style={styles.input}
+                  placeholder="Nome da cidade"
+                />
+                {errors.delivery_city && <span style={styles.error}>{errors.delivery_city.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Estado *
+                <input
+                  {...register('delivery_state', { required: 'Informe o estado' })}
+                  style={styles.input}
+                  placeholder="Ex: SP"
+                  maxLength={2}
+                />
+                {errors.delivery_state && <span style={styles.error}>{errors.delivery_state.message}</span>}
+              </label>
+
+              <label style={styles.label}>
+                Complemento (opcional)
+                <input
+                  {...register('delivery_complement')}
+                  style={styles.input}
+                  placeholder="Apto, bloco, referência..."
+                />
+              </label>
+
+              <label style={styles.label}>
+                Observações para entrega (opcional)
+                <input
+                  {...register('delivery_notes')}
+                  style={styles.input}
+                  placeholder="Instruções para o entregador"
+                />
+              </label>
+            </>
           )}
 
           <h2 style={styles.sectionTitle}>{orderType === 'delivery' ? 'Remetente e Destinatário' : 'Seus dados'}</h2>
@@ -286,6 +397,7 @@ const styles = {
   label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500, color: '#374151' },
   input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', width: '100%', boxSizing: 'border-box' as const },
   fileInput: { fontSize: '0.875rem', marginTop: '4px' },
+  hint: { color: '#6b7280', fontSize: '0.8rem' },
   error: { color: '#ef4444', fontSize: '0.8rem' },
   errorBlock: { color: '#ef4444', background: '#fef2f2', padding: '10px', borderRadius: '6px', fontSize: '0.875rem' },
   button: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '12px', cursor: 'pointer', fontWeight: 700, fontSize: '1rem' },

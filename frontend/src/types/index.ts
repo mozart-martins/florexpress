@@ -49,7 +49,14 @@ export interface Order {
   order_type: OrderType
   delivery_date: string
   delivery_time: string
-  delivery_address: string | null
+  delivery_zip_code: string | null
+  delivery_street: string | null
+  delivery_number: string | null
+  delivery_neighborhood: string | null
+  delivery_city: string | null
+  delivery_state: string | null
+  delivery_complement: string | null
+  delivery_notes: string | null
   sender_name: string
   sender_phone: string | null
   receiver_name: string | null
@@ -79,7 +86,14 @@ export interface CheckoutFormData {
   order_type: 'delivery' | 'pickup'
   delivery_date: Date
   delivery_time: Date
-  delivery_address?: string
+  delivery_zip_code?: string
+  delivery_street?: string
+  delivery_number?: string
+  delivery_neighborhood?: string
+  delivery_city?: string
+  delivery_state?: string
+  delivery_complement?: string
+  delivery_notes?: string
   sender_name: string
   sender_phone: string
   receiver_name?: string
