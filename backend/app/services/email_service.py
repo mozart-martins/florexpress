@@ -35,7 +35,7 @@ def _build_new_order_message(recipient: str, order: Order) -> MIMEMultipart:
         f"Pedido: #{order.order_number}\n"
         f"Destinatário: {order.receiver_name}\n"
         f"Data de entrega: {order.delivery_date.strftime('%d/%m/%Y')} às {order.delivery_time.strftime('%H:%M')}\n"
-        f"Endereço: {order.delivery_address}\n"
+        f"{_format_delivery_address(order)}\n"
         f"Total: R$ {order.total_amount:.2f}\n\n"
         f"Acesse o painel para ver os detalhes."
     )
@@ -48,3 +48,15 @@ def _deliver_email(recipient: str, message: MIMEMultipart) -> None:
         server.starttls()
         server.login(settings.smtp_user, settings.smtp_password)
         server.sendmail(settings.smtp_user, recipient, message.as_string())
+
+
+def _format_delivery_address(order: Order) -> str:
+    if order.order_type.value == "PICKUP":
+        return "Tipo: Retirada na loja"
+    lines = [f"Endereço: {order.delivery_street}, {order.delivery_number}"]
+    if order.delivery_complement:
+        lines.append(order.delivery_complement)
+    lines.append(order.delivery_neighborhood or "")
+    lines.append(f"{order.delivery_city} - {order.delivery_state}")
+    lines.append(f"CEP {order.delivery_zip_code}")
+    return "\n".join(line for line in lines if line)
