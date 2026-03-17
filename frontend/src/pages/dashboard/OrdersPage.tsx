@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { dashboardOrdersApi } from '../../api'
-import type { OrderSummary, OrderStatus, PaymentStatus } from '../../types'
+import { useNavigate, Link } from 'react-router-dom'
+import { dashboardOrdersApi, dashboardShopApi } from '../../api'
+import type { OrderSummary, OrderStatus, PaymentStatus, DashboardShop } from '../../types'
 import { OrderStatusBadge, PaymentStatusBadge, OrderTypeBadge } from '../../components/StatusBadges'
 import { usePolling } from '../../hooks/usePolling'
 import { formatCurrency, formatDate, formatTime } from '../../utils/format'
@@ -9,10 +9,11 @@ import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../utils/labels'
 
 const ORDER_STATUSES: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']
 const PAYMENT_STATUSES: PaymentStatus[] = ['PENDING', 'PAID']
-const POLLING_INTERVAL_MS = 60_000
+const POLLING_INTERVAL_MS = 20_000
 
 export function OrdersPage() {
   const navigate = useNavigate()
+  const [shop, setShop] = useState<DashboardShop | null>(null)
   const [orders, setOrders] = useState<OrderSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('')
@@ -33,11 +34,16 @@ export function OrdersPage() {
   useEffect(() => { fetchOrders() }, [fetchOrders])
   usePolling(fetchOrders, POLLING_INTERVAL_MS)
 
+  useEffect(() => {
+    dashboardShopApi.get().then(setShop)
+  }, [])
+
   return (
     <div>
+      {shop && <OnboardingChecklist shop={shop} />}
       <div style={styles.header}>
         <h1 style={styles.title}>Pedidos</h1>
-        <span style={styles.refreshHint}>Atualiza automaticamente a cada minuto</span>
+        <span style={styles.refreshHint}>Atualiza automaticamente a cada 20 segundos</span>
       </div>
 
       <div style={styles.filters}>
@@ -120,4 +126,83 @@ const styles = {
   td: { padding: '12px 14px', borderBottom: '1px solid #f3f4f6', fontSize: '0.875rem' },
   row: { cursor: 'default' },
   detailBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.8rem' },
+}
+
+function OnboardingChecklist({ shop }: { shop: DashboardShop }) {
+  const isFullyConfigured = !!shop.pix_key && !!shop.zip_code && shop.product_count > 0
+  if (isFullyConfigured) return null
+
+  return (
+    <div style={checklistStyles.container}>
+      <h2 style={checklistStyles.title}>Primeiros passos</h2>
+      <ul style={checklistStyles.list}>
+        <ChecklistItem done label="Loja criada" />
+        <ChecklistItem
+          done={!!shop.pix_key}
+          label={shop.pix_key ? 'Recebimento configurado' : 'Falta configurar recebimento'}
+          actionLabel="Configurar recebimento"
+          actionHref="/dashboard/configuracoes#financeiro"
+        />
+        <ChecklistItem
+          done={!!shop.zip_code}
+          label={shop.zip_code ? 'Endereço configurado' : 'Falta configurar endereço'}
+          actionLabel="Configurar endereço"
+          actionHref="/dashboard/configuracoes#endereco"
+        />
+        <ChecklistItem
+          done={shop.product_count > 0}
+          label={shop.product_count > 0 ? 'Produtos cadastrados' : 'Cadastrar primeiro produto'}
+          actionLabel="Cadastrar produto"
+          actionHref="/dashboard/produtos"
+        />
+        <ChecklistItem
+          done
+          label="Ver sua loja"
+          actionLabel="Ver loja"
+          actionHref={`/${shop.slug}`}
+          alwaysShowAction
+        />
+      </ul>
+    </div>
+  )
+}
+
+function ChecklistItem({
+  done,
+  label,
+  actionLabel,
+  actionHref,
+  alwaysShowAction = false,
+}: {
+  done: boolean
+  label: string
+  actionLabel?: string
+  actionHref?: string
+  alwaysShowAction?: boolean
+}) {
+  const showAction = (!done || alwaysShowAction) && actionLabel && actionHref
+  return (
+    <li style={checklistStyles.item}>
+      <span style={done ? checklistStyles.iconDone : checklistStyles.iconPending}>
+        {done ? '✔' : '⚠'}
+      </span>
+      <span style={checklistStyles.itemLabel}>{label}</span>
+      {showAction && (
+        <Link to={actionHref!} style={checklistStyles.actionBtn}>
+          {actionLabel}
+        </Link>
+      )}
+    </li>
+  )
+}
+
+const checklistStyles = {
+  container: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '20px 24px', marginBottom: '24px' },
+  title: { margin: '0 0 12px', fontSize: '0.95rem', fontWeight: 600, color: '#111827' },
+  list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex' as const, flexDirection: 'column' as const, gap: '10px' },
+  item: { display: 'flex' as const, alignItems: 'center' as const, gap: '10px', fontSize: '0.875rem' },
+  iconDone: { color: '#16a34a', fontWeight: 700, width: '16px', flexShrink: 0 as const },
+  iconPending: { color: '#f59e0b', fontWeight: 700, width: '16px', flexShrink: 0 as const },
+  itemLabel: { flex: 1, color: '#374151' },
+  actionBtn: { backgroundColor: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '4px 12px', fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' as const },
 }

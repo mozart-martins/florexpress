@@ -9,6 +9,7 @@ import { DashboardLayout } from './pages/dashboard/DashboardLayout'
 import { OrdersPage } from './pages/dashboard/OrdersPage'
 import { OrderDetailPage } from './pages/dashboard/OrderDetailPage'
 import { ProductsPage } from './pages/dashboard/ProductsPage'
+import { SettingsPage } from './pages/dashboard/SettingsPage'
 
 import { CatalogPage } from './pages/storefront/CatalogPage'
 import { CheckoutPage } from './pages/storefront/CheckoutPage'
@@ -51,6 +52,7 @@ export function App() {
             <Route path="pedidos" element={<OrdersPage />} />
             <Route path="pedidos/:orderId" element={<OrderDetailPage />} />
             <Route path="produtos" element={<ProductsPage />} />
+            <Route path="configuracoes" element={<SettingsPage />} />
           </Route>
 
           {/* Fallback */}

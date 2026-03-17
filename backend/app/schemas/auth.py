@@ -13,9 +13,7 @@ class LoginRequest(BaseModel):
 
 class SignupRequest(BaseModel):
     name: str
-    city: str
     phone: str
-    pix_key: str
     email: EmailStr
     password: str
 

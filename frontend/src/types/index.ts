@@ -10,6 +10,23 @@ export interface Shop {
   pix_key: string | null
 }
 
+export interface DashboardShop {
+  id: string
+  name: string
+  slug: string
+  phone: string | null
+  pix_key: string | null
+  city: string | null
+  zip_code: string | null
+  street: string | null
+  number: string | null
+  neighborhood: string | null
+  state: string | null
+  complement: string | null
+  pickup_notes: string | null
+  product_count: number
+}
+
 export interface Product {
   id: string
   name: string
@@ -103,9 +120,7 @@ export interface CheckoutFormData {
 
 export interface SignupPayload {
   name: string
-  city: string
   phone: string
-  pix_key: string
   email: string
   password: string
 }

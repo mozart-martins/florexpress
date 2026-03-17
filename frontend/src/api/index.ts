@@ -1,5 +1,5 @@
 import apiClient from './client'
-import type { Shop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus, SignupPayload, SignupResponse } from '../types'
+import type { Shop, DashboardShop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus, SignupPayload, SignupResponse } from '../types'
 
 export const storefrontApi = {
   getShop: (slug: string) =>
@@ -43,6 +43,14 @@ export const dashboardProductsApi = {
 
   adjustStock: (id: string, quantity: number) =>
     apiClient.patch<DashboardProduct>(`/dashboard/products/${id}/stock`, { quantity }).then((r) => r.data),
+}
+
+export const dashboardShopApi = {
+  get: () =>
+    apiClient.get<DashboardShop>('/dashboard/shop').then((r) => r.data),
+
+  update: (data: Partial<Omit<DashboardShop, 'id' | 'name' | 'slug' | 'phone' | 'product_count'>>) =>
+    apiClient.patch<DashboardShop>('/dashboard/shop', data).then((r) => r.data),
 }
 
 export const dashboardOrdersApi = {

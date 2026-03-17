@@ -396,7 +396,7 @@ const styles = {
   sectionTitle: { fontSize: '1rem', fontWeight: 600, margin: '8px 0 0', color: '#374151' },
   label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500, color: '#374151' },
   input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', width: '100%', boxSizing: 'border-box' as const },
-  fileInput: { fontSize: '0.875rem', marginTop: '4px' },
+  fileInput: { fontSize: '0.875rem', marginTop: '4px'},
   hint: { color: '#6b7280', fontSize: '0.8rem' },
   error: { color: '#ef4444', fontSize: '0.8rem' },
   errorBlock: { color: '#ef4444', background: '#fef2f2', padding: '10px', borderRadius: '6px', fontSize: '0.875rem' },

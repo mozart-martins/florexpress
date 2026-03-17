@@ -9,7 +9,7 @@ interface SuccessState {
   access_token: string
 }
 
-const INITIAL_FORM: SignupPayload = { name: '', city: '', phone: '', pix_key: '', email: '', password: '' }
+const INITIAL_FORM: SignupPayload = { name: '', phone: '', email: '', password: '' }
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -88,16 +88,8 @@ export function SignupPage() {
             <input name="name" type="text" value={form.name} onChange={handleChange} style={styles.input} required />
           </label>
           <label style={styles.label}>
-            Cidade
-            <input name="city" type="text" value={form.city} onChange={handleChange} style={styles.input} required />
-          </label>
-          <label style={styles.label}>
             WhatsApp
             <input name="phone" type="tel" value={form.phone} onChange={handleChange} style={styles.input} required />
-          </label>
-          <label style={styles.label}>
-            Chave PIX
-            <input name="pix_key" type="text" value={form.pix_key} onChange={handleChange} style={styles.input} required />
           </label>
           <label style={styles.label}>
             E-mail
