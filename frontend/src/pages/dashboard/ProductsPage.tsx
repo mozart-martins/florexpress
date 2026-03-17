@@ -128,6 +128,7 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
   const [price, setPrice] = useState(product?.price.toString() ?? '')
   const [stock, setStock] = useState(product?.stock.toString() ?? '0')
   const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imageHovered, setImageHovered] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const isEditMode = !!product
@@ -189,10 +190,34 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
               <input type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} style={styles.input} />
             </label>
           )}
-          <label style={styles.label}>
+          <div style={styles.label}>
             Foto do produto
-            <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} style={{ fontSize: '0.875rem' }} />
-          </label>
+            <div style={styles.fileUploadRow}>
+              <input
+                id="product-image"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                style={styles.hiddenInput}
+              />
+              <label
+                htmlFor="product-image"
+                style={imageHovered ? styles.fileUploadBtnHover : styles.fileUploadBtn}
+                onMouseEnter={() => setImageHovered(true)}
+                onMouseLeave={() => setImageHovered(false)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                {imageFile ? 'Trocar foto' : 'Selecionar foto'}
+              </label>
+              {imageFile
+                ? <span style={styles.fileNameDisplay}>✓ {imageFile.name}</span>
+                : <span style={styles.fileHint}>JPG, PNG ou WebP</span>
+              }
+            </div>
+          </div>
           {error && <p style={styles.errorMsg}>{error}</p>}
           <div style={styles.modalActions}>
             <button type="button" onClick={onClose} style={styles.cancelBtn}>Cancelar</button>
@@ -236,4 +261,10 @@ const styles = {
   cancelBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', padding: '8px 16px', cursor: 'pointer' },
   saveBtn: { backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 16px', cursor: 'pointer', fontWeight: 600 },
   saveBtnDisabled: { backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 16px', cursor: 'not-allowed', fontWeight: 600 },
+  hiddenInput: { display: 'none' },
+  fileUploadRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '12px', flexWrap: 'wrap' as const, marginTop: '2px' },
+  fileUploadBtn: { display: 'inline-flex' as const, alignItems: 'center' as const, gap: '6px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' },
+  fileUploadBtnHover: { display: 'inline-flex' as const, alignItems: 'center' as const, gap: '6px', backgroundColor: '#15803d', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' },
+  fileNameDisplay: { fontSize: '0.8rem', color: '#16a34a', fontWeight: 500 },
+  fileHint: { fontSize: '0.8rem', color: '#9ca3af' },
 }

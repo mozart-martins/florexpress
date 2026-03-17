@@ -14,6 +14,7 @@ export function CheckoutPage() {
   const { items, totalAmount, clearCart } = useCart()
   const navigate = useNavigate()
   const [paymentProof, setPaymentProof] = useState<File | null>(null)
+  const [proofHovered, setProofHovered] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [shop, setShop] = useState<Shop | null>(null)
@@ -355,15 +356,35 @@ export function CheckoutPage() {
               </div>
             </div>
           )}
-          <label style={styles.label}>
-            Enviar comprovante (JPG, PNG ou PDF, máx. 5MB)
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,.webp,.pdf"
-              onChange={handleFileChange}
-              style={styles.fileInput}
-            />
-          </label>
+          <div style={styles.label}>
+            Comprovante de pagamento
+            <div style={styles.fileUploadRow}>
+              <input
+                id="payment-proof"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                onChange={handleFileChange}
+                style={styles.hiddenInput}
+              />
+              <label
+                htmlFor="payment-proof"
+                style={proofHovered ? styles.fileUploadBtnHover : styles.fileUploadBtn}
+                onMouseEnter={() => setProofHovered(true)}
+                onMouseLeave={() => setProofHovered(false)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Selecionar arquivo
+              </label>
+              {paymentProof
+                ? <span style={styles.fileNameDisplay}>✓ {paymentProof.name}</span>
+                : <span style={styles.fileHint}>JPG, PNG ou PDF · máx. 5 MB</span>
+              }
+            </div>
+          </div>
 
           {errorMessage && <p style={styles.errorBlock}>{errorMessage}</p>}
 
@@ -396,7 +417,12 @@ const styles = {
   sectionTitle: { fontSize: '1rem', fontWeight: 600, margin: '8px 0 0', color: '#374151' },
   label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500, color: '#374151' },
   input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', width: '100%', boxSizing: 'border-box' as const },
-  fileInput: { fontSize: '0.875rem', marginTop: '4px'},
+  hiddenInput: { display: 'none' },
+  fileUploadRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '12px', flexWrap: 'wrap' as const, marginTop: '6px' },
+  fileUploadBtn: { display: 'inline-flex' as const, alignItems: 'center' as const, gap: '6px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' },
+  fileUploadBtnHover: { display: 'inline-flex' as const, alignItems: 'center' as const, gap: '6px', backgroundColor: '#15803d', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' },
+  fileNameDisplay: { fontSize: '0.875rem', color: '#16a34a', fontWeight: 500 },
+  fileHint: { fontSize: '0.8rem', color: '#9ca3af' },
   hint: { color: '#6b7280', fontSize: '0.8rem' },
   error: { color: '#ef4444', fontSize: '0.8rem' },
   errorBlock: { color: '#ef4444', background: '#fef2f2', padding: '10px', borderRadius: '6px', fontSize: '0.875rem' },
