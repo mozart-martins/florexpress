@@ -167,12 +167,12 @@ export function CheckoutPage() {
             </label>
           )}
 
-          <h2 style={styles.sectionTitle}>Remetente{orderType === 'delivery' ? ' e destinatário' : ''}</h2>
+          <h2 style={styles.sectionTitle}>{orderType === 'delivery' ? 'Remetente e Destinatário' : 'Seus dados'}</h2>
 
           <label style={styles.label}>
-            Nome de quem envia *
+            {orderType === 'delivery' ? 'Nome de quem envia *' : 'Seu nome *'}
             <input
-              {...register('sender_name', { required: 'Informe o nome de quem envia' })}
+              {...register('sender_name', { required: orderType === 'delivery' ? 'Informe o nome de quem envia' : 'Informe seu nome' })}
               style={styles.input}
               placeholder="Quem está enviando"
             />
@@ -180,9 +180,9 @@ export function CheckoutPage() {
           </label>
 
           <label style={styles.label}>
-            Telefone de quem envia *
+            {orderType === 'delivery' ? 'Telefone de quem envia *' : 'Seu telefone *'}
             <input
-              {...register('sender_phone', { required: 'Informe o telefone de quem envia' })}
+              {...register('sender_phone', { required: orderType === 'delivery' ? 'Informe o telefone de quem envia' : 'Informe seu telefone' })}
               style={styles.input}
               placeholder="(11) 99999-9999"
               type="tel"

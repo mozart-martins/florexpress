@@ -36,7 +36,7 @@ def signup_shop(request: SignupRequest, db: Session) -> SignupResponse:
 
 def _build_shop(request: SignupRequest, slug: str) -> Shop:
     return Shop(
-        name=request.name,
+        name=request.name.title(),
         city=request.city,
         slug=slug,
         email=request.email,
