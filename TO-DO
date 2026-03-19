@@ -1,3 +1,7 @@
+- Ver a questao de horario de funcionamento das lojas;
+
+- Nominatim (api para calcular geolocalizacao) eh limitade: devemos mudar posteriormente.
+
 - Verificar se o certo eh dar baixa no estoque no momento da compra ou da comprovacao da compra;
 
 

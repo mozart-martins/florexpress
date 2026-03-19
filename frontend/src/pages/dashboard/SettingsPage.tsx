@@ -174,7 +174,7 @@ export function SettingsPage() {
             <input name="complement" type="text" value={form.complement} onChange={handleChange} style={styles.input} placeholder="Apto, sala, bloco..." />
           </label>
           <label style={styles.label}>
-            Instruções de retirada
+            Instruções para retirada de pedidos (opcional)
             <textarea
               name="pickup_notes"
               value={form.pickup_notes}
