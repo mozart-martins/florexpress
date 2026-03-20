@@ -1,7 +1,7 @@
 from decimal import Decimal
 from datetime import datetime, date, time
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Self
 
 from app.models.order import OrderStatus, PaymentStatus, OrderType
@@ -61,6 +61,8 @@ class PaymentStatusUpdateRequest(BaseModel):
 
 
 class OrderItemResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     product_id: str
     product_name: str
@@ -68,10 +70,10 @@ class OrderItemResponse(BaseModel):
     quantity: int
     subtotal: Decimal
 
-    model_config = {"from_attributes": True}
-
 
 class OrderResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     shop_id: str
     order_number: int
@@ -99,10 +101,10 @@ class OrderResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = {"from_attributes": True}
-
 
 class OrderListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     order_number: int
     status: OrderStatus
@@ -113,5 +115,3 @@ class OrderListResponse(BaseModel):
     receiver_name: str | None
     total_amount: Decimal
     created_at: datetime
-
-    model_config = {"from_attributes": True}

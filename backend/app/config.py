@@ -1,8 +1,10 @@
-from pydantic_settings import BaseSettings
 from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", populate_by_name=True)
+
     database_url: str = Field(..., alias="DATABASE_URL")
     secret_key: str = Field(..., alias="SECRET_KEY")
     access_token_expire_minutes: int = Field(60 * 8, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
@@ -14,10 +16,7 @@ class Settings(BaseSettings):
     smtp_password: str = Field("", alias="SMTP_PASSWORD")
     emails_enabled: bool = Field(False, alias="EMAILS_ENABLED")
     frontend_url: str = Field("http://localhost:5173", alias="FRONTEND_URL")
-
-    class Config:
-        env_file = ".env"
-        populate_by_name = True
+    tomtom_api_key: str = Field("", alias="TOMTOM_API_KEY")
 
 
 settings = Settings()

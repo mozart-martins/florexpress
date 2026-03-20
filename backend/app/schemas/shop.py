@@ -1,17 +1,19 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ShopPublicResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     slug: str
     phone: str | None
     pix_key: str | None
 
-    model_config = {"from_attributes": True}
-
 
 class ShopSettingsResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     slug: str
@@ -25,9 +27,9 @@ class ShopSettingsResponse(BaseModel):
     state: str | None
     complement: str | None
     pickup_notes: str | None
+    latitude: float | None
+    longitude: float | None
     product_count: int
-
-    model_config = {"from_attributes": True}
 
 
 class ShopSettingsUpdateRequest(BaseModel):

@@ -32,26 +32,12 @@ pip install -r requirements.txt
 # Rodar migrações
 alembic upgrade head
 
-# Criar a primeira loja (manual onboarding)
-python manage.py create-shop \
-  --name "Rosas da Maria" \
-  --slug rosas-da-maria \
-  --email maria@email.com \
-  --phone +5563999999999 \ 
-  --password 123456
-
-```
-O phone deve ser o Whatsapp de vendas da floricultura por que sera utilizado na frente de loja.
-
-#  Atualizar dados de uma loja
-
-python manage.py update-shop --slug rosas-da-maria --name "Flores da Maria" --phone "(11) 99999-9999"
-
-```
-Os argumentos minimos sao o slug e o dado que se deseja atualizar.
-
 # Iniciar servidor
 uvicorn app.main:app --reload
+
+# Criar a primeira loja (manual onboarding)
+
+http://localhost:5173/cadastro
 ```
 
 API disponível em: http://localhost:8000  

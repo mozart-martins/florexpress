@@ -1,7 +1,7 @@
 from decimal import Decimal
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProductCreateRequest(BaseModel):
@@ -22,6 +22,8 @@ class StockAdjustmentRequest(BaseModel):
 
 
 class ProductResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     shop_id: str
     name: str
@@ -33,15 +35,13 @@ class ProductResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = {"from_attributes": True}
-
 
 class PublicProductResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     description: str | None
     price: Decimal
     image_path: str | None
     stock: int
-
-    model_config = {"from_attributes": True}
