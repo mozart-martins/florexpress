@@ -26,7 +26,7 @@ class GeocodingService:
             return result
 
         # Tentativa 2: sem street/number/neighborhood (endereços não convencionais)
-        reduced = {k: v for k, v in address.items() if k not in ("street", "number", "neighborhood")}
+        reduced = {k: v for k, v in address.items() if k not in ("street", "number", "neighborhood", "state", "city")}
         reduced_query = _build_query(reduced)
         if reduced_query != full_query:
             logger.warning("Tentativa 1 sem resultado, tentativa 2: %s", reduced_query)
@@ -66,8 +66,8 @@ class GeocodingService:
 
 
 def _has_enough_data(address: dict) -> bool:
-    """Requires at least city to attempt geocoding."""
-    return bool(address.get("city"))
+    """Requires at least zip_code to attempt geocoding."""
+    return bool(address.get("zip_code"))
 
 
 def _build_query(address: dict) -> str:

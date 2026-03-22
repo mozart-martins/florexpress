@@ -73,5 +73,8 @@ def _to_response(shop: Shop) -> ShopSettingsResponse:
         pickup_notes=shop.pickup_notes,
         latitude=shop.latitude,
         longitude=shop.longitude,
+        base_delivery_fee=shop.base_delivery_fee,
+        price_per_km=shop.price_per_km,
+        max_delivery_distance_km=shop.max_delivery_distance_km,
         product_count=shop.products.count(),
     )

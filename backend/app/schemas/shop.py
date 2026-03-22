@@ -29,11 +29,14 @@ class ShopSettingsResponse(BaseModel):
     pickup_notes: str | None
     latitude: float | None
     longitude: float | None
+    base_delivery_fee: float | None
+    price_per_km: float | None
+    max_delivery_distance_km: float | None
     product_count: int
 
 
 class DeliveryFeeResponse(BaseModel):
-    fee: int
+    fee: float
 
 
 class ShopSettingsUpdateRequest(BaseModel):
@@ -46,3 +49,6 @@ class ShopSettingsUpdateRequest(BaseModel):
     state: str | None = None
     complement: str | None = None
     pickup_notes: str | None = None
+    base_delivery_fee: float | None = None
+    price_per_km: float | None = None
+    max_delivery_distance_km: float | None = None

@@ -1,3 +1,6 @@
+- bloquear a loja enquanto o lojista nao configurar o sistema.
+
+
 - Ver a questao de horario de funcionamento das lojas;
 
 - Nominatim (api para calcular geolocalizacao) eh limitade: devemos mudar posteriormente.

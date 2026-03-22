@@ -24,6 +24,9 @@ export interface DashboardShop {
   state: string | null
   complement: string | null
   pickup_notes: string | null
+  base_delivery_fee: number | null
+  price_per_km: number | null
+  max_delivery_distance_km: number | null
   product_count: number
 }
 

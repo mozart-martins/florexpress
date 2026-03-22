@@ -4,6 +4,9 @@ import type { DashboardShop } from '../../types'
 
 interface SettingsForm {
   pix_key: string
+  base_delivery_fee: string
+  price_per_km: string
+  max_delivery_distance_km: string
   zip_code: string
   street: string
   number: string
@@ -17,6 +20,9 @@ interface SettingsForm {
 function toForm(shop: DashboardShop): SettingsForm {
   return {
     pix_key: shop.pix_key ?? '',
+    base_delivery_fee: shop.base_delivery_fee?.toString() ?? '',
+    price_per_km: shop.price_per_km?.toString() ?? '',
+    max_delivery_distance_km: shop.max_delivery_distance_km?.toString() ?? '',
     zip_code: shop.zip_code ?? '',
     street: shop.street ?? '',
     number: shop.number ?? '',
@@ -28,15 +34,24 @@ function toForm(shop: DashboardShop): SettingsForm {
   }
 }
 
-function toPayload(form: SettingsForm): Record<string, string | null> {
+const NUMERIC_FIELDS = new Set(['base_delivery_fee', 'price_per_km', 'max_delivery_distance_km'])
+
+function toPayload(form: SettingsForm): Record<string, string | number | null> {
   return Object.fromEntries(
-    Object.entries(form).map(([k, v]) => [k, v === '' ? null : v])
+    Object.entries(form).map(([k, v]) => {
+      if (v === '') return [k, null]
+      if (NUMERIC_FIELDS.has(k)) return [k, parseFloat(v)]
+      return [k, v]
+    })
   )
 }
 
 export function SettingsPage() {
   const [form, setForm] = useState<SettingsForm>({
     pix_key: '',
+    base_delivery_fee: '',
+    price_per_km: '',
+    max_delivery_distance_km: '',
     zip_code: '',
     street: '',
     number: '',
@@ -128,6 +143,47 @@ export function SettingsPage() {
               placeholder="CPF, e-mail, telefone ou chave aleatória"
             />
           </label>
+          <div style={styles.row}>
+            <label style={{ ...styles.label, flex: 1 }}>
+              Taxa básica de entrega (R$)
+              <input
+                name="base_delivery_fee"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.base_delivery_fee}
+                onChange={handleChange}
+                style={styles.input}
+                placeholder="Ex: 5.00"
+              />
+            </label>
+            <label style={{ ...styles.label, flex: 1 }}>
+              Preço por km (R$)
+              <input
+                name="price_per_km"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.price_per_km}
+                onChange={handleChange}
+                style={styles.input}
+                placeholder="Ex: 2.50"
+              />
+            </label>
+            <label style={{ ...styles.label, flex: 1 }}>
+              Distância máxima (km)
+              <input
+                name="max_delivery_distance_km"
+                type="number"
+                min="0"
+                step="0.1"
+                value={form.max_delivery_distance_km}
+                onChange={handleChange}
+                style={styles.input}
+                placeholder="Ex: 15"
+              />
+            </label>
+          </div>
         </section>
 
         <section id="endereco" style={styles.section}>

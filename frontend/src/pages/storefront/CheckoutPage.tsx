@@ -138,11 +138,11 @@ export function CheckoutPage() {
           ))}
           <div style={styles.summaryRow}>
             <span>Frete</span>
-            <span>{formatCurrency(deliveryFee)}</span>
+            <span>{formatCurrency(orderType === 'delivery' ? deliveryFee : 0)}</span>
           </div>
           <div style={styles.totalRow}>
             <strong>Total</strong>
-            <strong>{formatCurrency(totalAmount + deliveryFee)}</strong>
+            <strong>{formatCurrency(totalAmount + (orderType === 'delivery' ? deliveryFee : 0))}</strong>
           </div>
         </div>
 
@@ -154,7 +154,7 @@ export function CheckoutPage() {
               Entrega
             </label>
             <label style={styles.radioLabel}>
-              <input type="radio" value="pickup" checked={orderType === 'pickup'} onChange={() => { setOrderType('pickup'); setDeliveryFee(0) }} />
+              <input type="radio" value="pickup" checked={orderType === 'pickup'} onChange={() => setOrderType('pickup')} />
               Retirada na loja
             </label>
           </div>
