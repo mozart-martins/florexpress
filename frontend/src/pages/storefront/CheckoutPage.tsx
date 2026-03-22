@@ -19,6 +19,7 @@ export function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [shop, setShop] = useState<Shop | null>(null)
   const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery')
+  const [deliveryFee, setDeliveryFee] = useState(0)
   const [cepLoading, setCepLoading] = useState(false)
   const [cepError, setCepError] = useState<string | null>(null)
 
@@ -38,21 +39,36 @@ export function CheckoutPage() {
     setCepError(null)
     if (digits.length !== 8) return
     setCepLoading(true)
+    const addressFound = await lookupAndFillAddress(digits)
+    if (addressFound) await refreshDeliveryFee(digits)
+    setCepLoading(false)
+  }
+
+  async function lookupAndFillAddress(zipCode: string): Promise<boolean> {
     try {
-      const response = await fetch(`https://viacep.com.br/ws/${digits}/json/`)
+      const response = await fetch(`https://viacep.com.br/ws/${zipCode}/json/`)
       const data = await response.json()
       if (data.erro) {
         setCepError('CEP não encontrado.')
-        return
+        return false
       }
       setValue('delivery_street', data.logradouro ?? '')
       setValue('delivery_neighborhood', data.bairro ?? '')
       setValue('delivery_city', data.localidade ?? '')
       setValue('delivery_state', data.uf ?? '')
+      return true
     } catch {
       setCepError('Erro ao buscar o CEP. Tente novamente.')
-    } finally {
-      setCepLoading(false)
+      return false
+    }
+  }
+
+  async function refreshDeliveryFee(zipCode: string): Promise<void> {
+    try {
+      const { fee } = await storefrontApi.getDeliveryFee(shopSlug!, zipCode)
+      setDeliveryFee(fee)
+    } catch {
+      setDeliveryFee(0)
     }
   }
 
@@ -120,9 +136,13 @@ export function CheckoutPage() {
               <span>{formatCurrency(item.product.price * item.quantity)}</span>
             </div>
           ))}
+          <div style={styles.summaryRow}>
+            <span>Frete</span>
+            <span>{formatCurrency(deliveryFee)}</span>
+          </div>
           <div style={styles.totalRow}>
             <strong>Total</strong>
-            <strong>{formatCurrency(totalAmount)}</strong>
+            <strong>{formatCurrency(totalAmount + deliveryFee)}</strong>
           </div>
         </div>
 
@@ -134,7 +154,7 @@ export function CheckoutPage() {
               Entrega
             </label>
             <label style={styles.radioLabel}>
-              <input type="radio" value="pickup" checked={orderType === 'pickup'} onChange={() => setOrderType('pickup')} />
+              <input type="radio" value="pickup" checked={orderType === 'pickup'} onChange={() => { setOrderType('pickup'); setDeliveryFee(0) }} />
               Retirada na loja
             </label>
           </div>

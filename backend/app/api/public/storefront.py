@@ -3,9 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.shop import Shop
-from app.schemas.shop import ShopPublicResponse
+from app.schemas.shop import ShopPublicResponse, DeliveryFeeResponse
 from app.schemas.product import PublicProductResponse
-from app.services import product_service
+from app.services import product_service, delivery_service
 
 router = APIRouter(prefix="/api/public", tags=["public"])
 
@@ -20,6 +20,13 @@ def get_shop_info(shop_slug: str, db: Session = Depends(get_db)):
 def list_storefront_products(shop_slug: str, db: Session = Depends(get_db)):
     shop = _find_active_shop_by_slug(shop_slug, db)
     return product_service.list_active_products_for_storefront(shop.id, db)
+
+
+@router.get("/{shop_slug}/delivery-fee", response_model=DeliveryFeeResponse)
+def get_delivery_fee(shop_slug: str, zip_code: str, db: Session = Depends(get_db)):
+    _find_active_shop_by_slug(shop_slug, db)
+    fee = delivery_service.calculate_delivery_fee(shop_slug, zip_code)
+    return {"fee": fee}
 
 
 def _find_active_shop_by_slug(slug: str, db: Session) -> Shop:

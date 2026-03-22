@@ -10,6 +10,9 @@ export const storefrontApi = {
 
   placeOrder: (slug: string, formData: FormData) =>
     apiClient.post<Order>(`/public/${slug}/orders`, formData).then((r) => r.data),
+
+  getDeliveryFee: (slug: string, zipCode: string) =>
+    apiClient.get<{ fee: number }>(`/public/${slug}/delivery-fee`, { params: { zip_code: zipCode } }).then((r) => r.data),
 }
 
 export const authApi = {

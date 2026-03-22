@@ -32,6 +32,10 @@ class ShopSettingsResponse(BaseModel):
     product_count: int
 
 
+class DeliveryFeeResponse(BaseModel):
+    fee: int
+
+
 class ShopSettingsUpdateRequest(BaseModel):
     pix_key: str | None = None
     city: str | None = None
