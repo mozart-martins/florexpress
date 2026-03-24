@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { ShoppingCart, Leaf, Phone, Mail, MapPin } from "lucide-react";
-import { products, categories, shop } from "../data/products";
-import { ProductCard } from "../components/ProductCard";
-import { CartDrawer } from "../components/CartDrawer";
-import { useCart } from "../context/CartContext";
+import { storefrontApi } from "../../api";
+import type { Shop, Product } from "../../types";
+import { ProductCard } from "../../components/ProductCard";
+import { CartDrawer } from "../../components/CartDrawer";
+import { useCart } from "../../contexts/CartContext";
 
 const GREEN = "#16a34a";
 const GREEN_DARK = "#15803d";
@@ -11,14 +13,68 @@ const GREEN_LIGHT = "#dcfce7";
 const GREEN_MID = "#bbf7d0";
 
 export function CatalogPage() {
+  const { shopSlug } = useParams<{ shopSlug: string }>();
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [cartOpen, setCartOpen] = useState(false);
   const { totalItems } = useCart();
 
+  useEffect(() => {
+    if (!shopSlug) return;
+    loadShopAndProducts(shopSlug);
+  }, [shopSlug]);
+
+  async function loadShopAndProducts(slug: string) {
+    try {
+      const [shopData, productsData] = await Promise.all([
+        storefrontApi.getShop(slug),
+        storefrontApi.listProducts(slug),
+      ]);
+      setShop(shopData);
+      setProducts(productsData);
+    } catch {
+      setNotFound(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const categories = [
+    "Todos",
+    ...Array.from(
+      new Set(
+        products
+          .map((p) => p.category_name)
+          .filter((c): c is string => c !== null)
+      )
+    ),
+  ];
+
   const filtered =
     activeCategory === "Todos"
       ? products
-      : products.filter((p) => p.category === activeCategory);
+      : products.filter((p) => p.category_name === activeCategory);
+
+  function buildAddress(): string | null {
+    if (!shop) return null;
+    const parts = [
+      shop.street && shop.number
+        ? `${shop.street}, ${shop.number}`
+        : shop.street,
+      shop.neighborhood,
+      shop.city && shop.state ? `${shop.city} - ${shop.state}` : shop.city,
+      shop.zip_code ? `CEP ${shop.zip_code}` : null,
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(", ") : null;
+  }
+
+  if (loading) return <div style={styles.centered}>Carregando...</div>;
+  if (notFound) return <div style={styles.centered}>Loja não encontrada.</div>;
+
+  const address = buildAddress();
 
   return (
     <div style={styles.page}>
@@ -30,8 +86,7 @@ export function CatalogPage() {
               <Leaf size={22} color="#fff" />
             </div>
             <div>
-              <h1 style={styles.shopName}>{shop.name}</h1>
-              <p style={styles.shopTagline}>{shop.description}</p>
+              <h1 style={styles.shopName}>{shop?.name}</h1>
             </div>
           </div>
           <button
@@ -89,7 +144,7 @@ export function CatalogPage() {
               <ProductCard
                 key={product.id}
                 product={product}
-                onAddToCart={() => setCartOpen(true)}
+                shopPhone={shop?.phone ?? null}
               />
             ))}
           </div>
@@ -102,43 +157,48 @@ export function CatalogPage() {
           <div style={styles.footerBrand}>
             <div style={styles.footerLogoRow}>
               <Leaf size={18} color={GREEN} />
-              <span style={styles.footerShopName}>{shop.name}</span>
+              <span style={styles.footerShopName}>{shop?.name}</span>
             </div>
-            <p style={styles.footerTagline}>Flores que falam pelo coração.</p>
           </div>
 
           <div style={styles.footerContacts}>
             <h4 style={styles.footerContactTitle}>Fale Conosco</h4>
 
-            <div style={styles.contactItem}>
-              <MapPin size={15} color={GREEN} style={{ flexShrink: 0, marginTop: "2px" }} />
-              <span style={styles.contactText}>{shop.address}</span>
-            </div>
+            {address && (
+              <div style={styles.contactItem}>
+                <MapPin size={15} color={GREEN} style={{ flexShrink: 0, marginTop: "2px" }} />
+                <span style={styles.contactText}>{address}</span>
+              </div>
+            )}
 
-            <div style={styles.contactItem}>
-              <Phone size={15} color={GREEN} style={{ flexShrink: 0 }} />
-              <a
-                href={`https://wa.me/55${shop.whatsapp.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={styles.contactLink}
-              >
-                {shop.whatsapp}
-              </a>
-            </div>
+            {shop?.phone && (
+              <div style={styles.contactItem}>
+                <Phone size={15} color={GREEN} style={{ flexShrink: 0 }} />
+                <a
+                  href={`https://wa.me/55${shop.phone.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.contactLink}
+                >
+                  {shop.phone}
+                </a>
+              </div>
+            )}
 
-            <div style={styles.contactItem}>
-              <Mail size={15} color={GREEN} style={{ flexShrink: 0 }} />
-              <a href={`mailto:${shop.email}`} style={styles.contactLink}>
-                {shop.email}
-              </a>
-            </div>
+            {shop?.email && (
+              <div style={styles.contactItem}>
+                <Mail size={15} color={GREEN} style={{ flexShrink: 0 }} />
+                <a href={`mailto:${shop.email}`} style={styles.contactLink}>
+                  {shop.email}
+                </a>
+              </div>
+            )}
           </div>
         </div>
 
         <div style={styles.footerBottom}>
           <span style={styles.footerCopy}>
-            © {new Date().getFullYear()} {shop.name} · Todos os direitos reservados
+            © {new Date().getFullYear()} {shop?.name} · Todos os direitos reservados
           </span>
         </div>
       </footer>
@@ -156,6 +216,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: "'Inter', 'Segoe UI', sans-serif",
     display: "flex",
     flexDirection: "column",
+  },
+  centered: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: "50vh",
+    color: "#6b7280",
   },
 
   /* Header */
@@ -193,12 +260,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 700,
     color: "#fff",
     letterSpacing: "-0.3px",
-  },
-  shopTagline: {
-    margin: 0,
-    fontSize: "0.75rem",
-    color: "rgba(255,255,255,0.8)",
-    marginTop: "1px",
   },
   cartBtn: {
     background: "rgba(255,255,255,0.18)",
@@ -330,12 +391,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: "1.1rem",
     fontWeight: 700,
     color: "#111827",
-  },
-  footerTagline: {
-    margin: 0,
-    fontSize: "0.85rem",
-    color: "#6b7280",
-    fontStyle: "italic",
   },
   footerContacts: {
     flex: "1 1 260px",

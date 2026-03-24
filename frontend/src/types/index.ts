@@ -6,8 +6,15 @@ export interface Shop {
   id: string
   name: string
   slug: string
+  email: string
   phone: string | null
   pix_key: string | null
+  city: string | null
+  zip_code: string | null
+  street: string | null
+  number: string | null
+  neighborhood: string | null
+  state: string | null
 }
 
 export interface DashboardShop {

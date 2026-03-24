@@ -7,8 +7,15 @@ class ShopPublicResponse(BaseModel):
     id: str
     name: str
     slug: str
+    email: str
     phone: str | None
     pix_key: str | None
+    city: str | None
+    zip_code: str | None
+    street: str | None
+    number: str | None
+    neighborhood: str | None
+    state: str | None
 
 
 class ShopSettingsResponse(BaseModel):
