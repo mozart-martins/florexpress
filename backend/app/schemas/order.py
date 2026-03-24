@@ -96,6 +96,7 @@ class OrderResponse(BaseModel):
     receiver_phone: str | None
     card_message: str | None
     payment_proof_path: str | None
+    delivery_fee: Decimal | None
     total_amount: Decimal
     items: list[OrderItemResponse]
     created_at: datetime

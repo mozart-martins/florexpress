@@ -101,6 +101,12 @@ export function OrderDetailPage() {
               <span>{formatCurrency(item.subtotal)}</span>
             </div>
           ))}
+          {order.order_type === 'DELIVERY' && (
+            <div style={styles.itemRow}>
+            <span>Frete</span>
+            <span>{order.delivery_fee != null ? formatCurrency(order.delivery_fee) : 'Pendente'}</span>
+          </div>
+          )}
           <div style={styles.totalRow}>
             <strong>Total</strong>
             <strong>{formatCurrency(order.total_amount)}</strong>

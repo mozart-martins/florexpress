@@ -83,6 +83,7 @@ export interface Order {
   receiver_phone: string | null
   card_message: string | null
   payment_proof_path: string | null
+  delivery_fee: number | null
   total_amount: number
   items: OrderItem[]
   created_at: string

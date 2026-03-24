@@ -1,7 +1,4 @@
-import logging
 import math
-
-logger = logging.getLogger(__name__)
 
 _EARTH_RADIUS_KM = 6371.0
 

@@ -20,7 +20,7 @@ def place_order(
 ):
     shop = _find_active_shop_by_slug(shop_slug, db)
     parsed_order = _parse_order_data(order_data)
-    order = order_service.create_order(shop.id, parsed_order, payment_proof, db)
+    order = order_service.create_order(shop, parsed_order, payment_proof, db)
     email_service.notify_florist_of_new_order(shop.email, order)
     return order
 

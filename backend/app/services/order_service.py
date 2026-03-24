@@ -1,14 +1,17 @@
+from decimal import Decimal
 from datetime import date
 
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.order import Order, OrderStatus, PaymentStatus
+from app.models.order import Order, OrderStatus, PaymentStatus, OrderType
 from app.models.order_item import OrderItem
 from app.models.product import Product
+from app.models.shop import Shop
 from app.schemas.order import OrderCreateRequest, OrderStatusUpdateRequest, PaymentStatusUpdateRequest
-from app.services import file_storage
+from app.services import file_storage, delivery_service
+from app.services.geocoding_service import geocoding_service
 
 
 def list_shop_orders(
@@ -44,9 +47,9 @@ def get_order_detail(shop_id: str, order_id: str, db: Session) -> Order:
     return order
 
 
-def create_order(shop_id: str, data: OrderCreateRequest, payment_proof: UploadFile | None, db: Session) -> Order:
-    products_by_id = _load_and_validate_products(shop_id, data, db)
-    order = _build_order(shop_id, data, products_by_id, db)
+def create_order(shop: Shop, data: OrderCreateRequest, payment_proof: UploadFile | None, db: Session) -> Order:
+    products_by_id = _load_and_validate_products(shop.id, data, db)
+    order = _build_order(shop, data, products_by_id, db)
 
     if payment_proof is not None:
         order.payment_proof_path = file_storage.save_upload("payment_proofs", payment_proof)
@@ -112,13 +115,14 @@ def _assert_all_products_have_stock(data: OrderCreateRequest, products_by_id: di
             )
 
 
-def _build_order(shop_id: str, data: OrderCreateRequest, products_by_id: dict[str, Product], db: Session) -> Order:
-    order_number = _next_order_number(shop_id, db)
+def _build_order(shop: Shop, data: OrderCreateRequest, products_by_id: dict[str, Product], db: Session) -> Order:
+    order_number = _next_order_number(shop.id, db)
     order_items = _build_order_items(data, products_by_id)
-    total = sum(item.subtotal for item in order_items)
+    fee = _calculate_delivery_fee(shop, data)
+    total = sum(item.subtotal for item in order_items) + (fee or Decimal("0.00"))
 
     order = Order(
-        shop_id=shop_id,
+        shop_id=shop.id,
         order_number=order_number,
         order_type=data.order_type,
         delivery_date=data.delivery_date,
@@ -136,6 +140,7 @@ def _build_order(shop_id: str, data: OrderCreateRequest, products_by_id: dict[st
         receiver_name=data.receiver_name,
         receiver_phone=data.receiver_phone,
         card_message=data.card_message,
+        delivery_fee=fee,
         total_amount=total,
         items=order_items,
     )
@@ -172,3 +177,25 @@ def _get_owned_order(shop_id: str, order_id: str, db: Session) -> Order:
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado.")
     return order
+
+
+def _calculate_delivery_fee(shop: Shop, data: OrderCreateRequest) -> Decimal | None:
+    if data.order_type != OrderType.DELIVERY:
+        return None
+    if not all([shop.latitude, shop.longitude, data.delivery_zip_code]):
+        return None
+    coords = geocoding_service.get_coordinates_from_address({"zip_code": data.delivery_zip_code})
+    if coords is None:
+        return None
+    try:
+        fee = delivery_service.calculate_delivery_fee(
+            shop.latitude,
+            shop.longitude,
+            shop.base_delivery_fee or 0,
+            shop.price_per_km or 0,
+            shop.max_delivery_distance_km or 0,
+            *coords,
+        )
+        return Decimal(str(fee))
+    except ValueError:
+        return None

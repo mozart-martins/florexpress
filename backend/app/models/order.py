@@ -52,6 +52,7 @@ class Order(Base):
     receiver_phone: Mapped[str] = mapped_column(String(20), nullable=True)
     card_message: Mapped[str] = mapped_column(Text, nullable=True)
     payment_proof_path: Mapped[str] = mapped_column(String, nullable=True)
+    delivery_fee: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
     total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
