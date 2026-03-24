@@ -30,6 +30,11 @@ export interface DashboardShop {
   product_count: number
 }
 
+export interface ShopCategory {
+  id: string
+  name: string
+}
+
 export interface Product {
   id: string
   name: string
@@ -37,6 +42,8 @@ export interface Product {
   price: number
   image_path: string | null
   stock: number
+  category_id: string | null
+  category_name: string | null
 }
 
 export interface DashboardProduct extends Product {

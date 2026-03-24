@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { dashboardProductsApi } from '../../api'
-import type { DashboardProduct } from '../../types'
+import { dashboardProductsApi, dashboardCategoriesApi } from '../../api'
+import type { DashboardProduct, ShopCategory } from '../../types'
 import { formatCurrency } from '../../utils/format'
 
 type ModalMode = 'create' | 'edit' | null
@@ -10,12 +10,17 @@ export function ProductsPage() {
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState<ModalMode>(null)
   const [editingProduct, setEditingProduct] = useState<DashboardProduct | null>(null)
+  const [categories, setCategories] = useState<ShopCategory[]>([])
 
-  useEffect(() => { loadProducts() }, [])
+  useEffect(() => { loadData() }, [])
 
-  async function loadProducts() {
-    const data = await dashboardProductsApi.list()
-    setProducts(data)
+  async function loadData() {
+    const [prods, cats] = await Promise.all([
+      dashboardProductsApi.list(),
+      dashboardCategoriesApi.list(),
+    ])
+    setProducts(prods)
+    setCategories(cats)
     setLoading(false)
   }
 
@@ -108,6 +113,7 @@ export function ProductsPage() {
       {modalMode && (
         <ProductFormModal
           product={editingProduct}
+          categories={categories}
           onSaved={handleSaved}
           onClose={closeModal}
         />
@@ -118,15 +124,17 @@ export function ProductsPage() {
 
 interface ModalProps {
   product: DashboardProduct | null
+  categories: ShopCategory[]
   onSaved: (product: DashboardProduct) => void
   onClose: () => void
 }
 
-function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
+function ProductFormModal({ product, categories, onSaved, onClose }: ModalProps) {
   const [name, setName] = useState(product?.name ?? '')
   const [description, setDescription] = useState(product?.description ?? '')
   const [price, setPrice] = useState(product?.price.toString() ?? '')
   const [stock, setStock] = useState(product?.stock.toString() ?? '0')
+  const [categoryId, setCategoryId] = useState(product?.category_id ?? '')
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageHovered, setImageHovered] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -144,6 +152,7 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
           name,
           description: description || undefined,
           price: parseFloat(price),
+          category_id: categoryId || undefined,
         })
       } else {
         saved = await dashboardProductsApi.create({
@@ -151,6 +160,7 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
           description: description || undefined,
           price: parseFloat(price),
           stock: parseInt(stock, 10),
+          category_id: categoryId || undefined,
         })
       }
       if (imageFile) {
@@ -172,6 +182,19 @@ function ProductFormModal({ product, onSaved, onClose }: ModalProps) {
           <button onClick={onClose} style={styles.closeBtn}>×</button>
         </div>
         <form onSubmit={handleSubmit} style={styles.modalForm}>
+          <label style={styles.label}>
+            Categoria
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              style={styles.input}
+            >
+              <option value="">Sem categoria</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+          </label>
           <label style={styles.label}>
             Nome *
             <input value={name} onChange={(e) => setName(e.target.value)} style={styles.input} required />

@@ -1,5 +1,5 @@
 import apiClient from './client'
-import type { Shop, DashboardShop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus, SignupPayload, SignupResponse } from '../types'
+import type { Shop, DashboardShop, Product, Order, OrderSummary, DashboardProduct, OrderStatus, PaymentStatus, SignupPayload, SignupResponse, ShopCategory } from '../types'
 
 export const storefrontApi = {
   getShop: (slug: string) =>
@@ -29,10 +29,10 @@ export const dashboardProductsApi = {
   list: () =>
     apiClient.get<DashboardProduct[]>('/dashboard/products').then((r) => r.data),
 
-  create: (data: { name: string; description?: string; price: number; stock: number }) =>
+  create: (data: { name: string; description?: string; price: number; stock: number; category_id?: string }) =>
     apiClient.post<DashboardProduct>('/dashboard/products', data).then((r) => r.data),
 
-  update: (id: string, data: { name?: string; description?: string; price?: number }) =>
+  update: (id: string, data: { name?: string; description?: string; price?: number; category_id?: string }) =>
     apiClient.put<DashboardProduct>(`/dashboard/products/${id}`, data).then((r) => r.data),
 
   uploadImage: (id: string, file: File) => {
@@ -68,4 +68,15 @@ export const dashboardOrdersApi = {
 
   updatePayment: (id: string, payment_status: PaymentStatus) =>
     apiClient.patch<Order>(`/dashboard/orders/${id}/payment`, { payment_status }).then((r) => r.data),
+}
+
+export const dashboardCategoriesApi = {
+  list: () =>
+    apiClient.get<ShopCategory[]>('/dashboard/categories').then((r) => r.data),
+
+  create: (name: string) =>
+    apiClient.post<ShopCategory>('/dashboard/categories', { name }).then((r) => r.data),
+
+  delete: (id: string) =>
+    apiClient.delete(`/dashboard/categories/${id}`),
 }

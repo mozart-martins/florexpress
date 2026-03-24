@@ -17,6 +17,7 @@ export function DashboardLayout() {
         <div style={styles.links}>
           <NavLink to="/dashboard/pedidos" style={navLinkStyle}>Pedidos</NavLink>
           <NavLink to="/dashboard/produtos" style={navLinkStyle}>Produtos</NavLink>
+          <NavLink to="/dashboard/categorias" style={navLinkStyle}>Categorias</NavLink>
           <NavLink to="/dashboard/configuracoes" style={navLinkStyle}>Configurações</NavLink>
         </div>
         <button onClick={handleLogout} style={styles.logoutBtn}>Sair</button>

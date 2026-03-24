@@ -1,5 +1,5 @@
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.product import Product
 from app.schemas.product import ProductCreateRequest, ProductUpdateRequest, StockAdjustmentRequest
@@ -9,6 +9,7 @@ from app.services.file_storage import save_upload
 def list_shop_products(shop_id: str, db: Session) -> list[Product]:
     return (
         db.query(Product)
+        .options(joinedload(Product.category))
         .filter(Product.shop_id == shop_id, Product.is_deleted == False)
         .order_by(Product.created_at.desc())
         .all()
@@ -18,6 +19,7 @@ def list_shop_products(shop_id: str, db: Session) -> list[Product]:
 def list_active_products_for_storefront(shop_id: str, db: Session) -> list[Product]:
     return (
         db.query(Product)
+        .options(joinedload(Product.category))
         .filter(
             Product.shop_id == shop_id,
             Product.is_active == True,

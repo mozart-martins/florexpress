@@ -12,6 +12,7 @@ from app.api.public.orders import router as public_orders_router
 from app.api.dashboard.products import router as dashboard_products_router
 from app.api.dashboard.orders import router as dashboard_orders_router
 from app.api.dashboard.shop import router as dashboard_shop_router
+from app.api.dashboard.categories import router as dashboard_categories_router
 
 
 @asynccontextmanager
@@ -40,3 +41,4 @@ app.include_router(public_orders_router)
 app.include_router(dashboard_products_router)
 app.include_router(dashboard_orders_router)
 app.include_router(dashboard_shop_router)
+app.include_router(dashboard_categories_router)

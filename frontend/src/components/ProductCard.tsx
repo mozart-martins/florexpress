@@ -42,10 +42,19 @@ export function ProductCard({ product, shopPhone }: Props) {
           />
         )}
 
-        {/* Stock Badge */}
-        {isOutOfStock && (
-          <div className="absolute top-4 left-4 bg-gray-900/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full z-10 shadow-lg">
-            Sem estoque
+        {/* Left Badges */}
+        {(product.category_name || isOutOfStock) && (
+          <div className="absolute top-4 left-4 flex gap-2 z-10">
+            {product.category_name && (
+              <div className="bg-[#16a34a] text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+                {product.category_name}
+              </div>
+            )}
+            {isOutOfStock && (
+              <div className="bg-gray-900/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+                Sem estoque
+              </div>
+            )}
           </div>
         )}
 

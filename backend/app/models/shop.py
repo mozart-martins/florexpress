@@ -36,3 +36,4 @@ class Shop(Base):
 
     products: Mapped[list["Product"]] = relationship("Product", back_populates="shop", lazy="dynamic")
     orders: Mapped[list["Order"]] = relationship("Order", back_populates="shop", lazy="dynamic")
+    categories: Mapped[list["ShopCategory"]] = relationship("ShopCategory", back_populates="shop")

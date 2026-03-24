@@ -14,6 +14,7 @@ from app.schemas.auth import (
     SignupResponse,
 )
 from app.utils.slug import generate_slug, ensure_unique_slug
+from app.services.category_service import create_default_categories
 
 
 def authenticate_shop(request: LoginRequest, db: Session) -> TokenResponse:
@@ -30,6 +31,7 @@ def signup_shop(request: SignupRequest, db: Session) -> SignupResponse:
     db.add(shop)
     db.commit()
     db.refresh(shop)
+    create_default_categories(shop.id, db)
     token = create_access_token(shop.id)
     return SignupResponse(access_token=token, slug=shop.slug)
 
