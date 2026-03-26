@@ -56,7 +56,11 @@ export function OrdersPage() {
   return (
     <div>
       {shop && <OnboardingChecklist shop={shop} />}
-      {shop && (
+      
+      <div style={styles.header}>
+        <h1 style={styles.title}>Pedidos</h1>
+        <span style={styles.refreshHint}>Atualiza automaticamente a cada 20 segundos</span>
+        {shop && (
         <div style={styles.shopUrlBox}>
           <div style={styles.shopUrlRow}>
             <span style={styles.shopUrlValue}>{`florexpress.com.br/${shop.slug}`}</span>
@@ -69,9 +73,6 @@ export function OrdersPage() {
           </div>
         </div>
       )}
-      <div style={styles.header}>
-        <h1 style={styles.title}>Pedidos</h1>
-        <span style={styles.refreshHint}>Atualiza automaticamente a cada 20 segundos</span>
       </div>
 
       <div style={styles.filters}>
@@ -169,10 +170,10 @@ export function OrdersPage() {
 }
 
 const styles = {
-  header: { display: 'flex' as const, alignItems: 'baseline' as const, gap: '12px', marginBottom: '16px' },
+  header: { display: 'flex' as const, alignItems: 'baseline' as const, gap: '12px', marginBottom: '8px' },
   title: { margin: 0 },
   refreshHint: { fontSize: '0.75rem', color: '#9ca3af' },
-  filters: { display: 'flex' as const, gap: '10px', marginBottom: '20px', flexWrap: 'wrap' as const },
+  filters: { display: 'flex' as const, gap: '10px', marginBottom: '12px', flexWrap: 'wrap' as const },
   select: { padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' },
   clearBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', padding: '8px 12px', cursor: 'pointer', fontSize: '0.875rem', color: '#6b7280' },
   empty: { color: '#6b7280', textAlign: 'center' as const, marginTop: '40px' },
@@ -183,7 +184,7 @@ const styles = {
   row: { cursor: 'default' as const, background: '#fff' },
   rowAlt: { cursor: 'default' as const, background: '#dcfce7' },
   detailBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.8rem' },
-  shopUrlBox: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '12px 16px', display: 'inline-flex' as const, flexDirection: 'column' as const, gap: '4px', marginBottom: '16px' },
+  shopUrlBox: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '6px 16px', display: 'inline-flex' as const, flexDirection: 'column' as const, gap: '4px' },
   shopUrlLabel: { fontSize: '0.75rem', fontWeight: 600, color: '#15803d', textTransform: 'uppercase' as const, letterSpacing: '0.05em' },
   shopUrlRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '8px' },
   shopUrlValue: { fontSize: '0.95rem', color: '#111827', flex: 1 },
