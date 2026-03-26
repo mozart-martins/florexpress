@@ -6,6 +6,7 @@ import { formatCurrency } from '../utils/format'
 interface Props {
   product: Product
   shopPhone: string | null
+  onAddToCart?: () => void
 }
 
 function buildWhatsAppUrl(phone: string, productName: string): string {
@@ -17,7 +18,7 @@ function resolveImageUrl(imagePath: string | null): string | undefined {
   return imagePath ? `/uploads/${imagePath}` : undefined
 }
 
-export function ProductCard({ product, shopPhone }: Props) {
+export function ProductCard({ product, shopPhone, onAddToCart }: Props) {
   const { addItem, items } = useCart()
 
   const cartItem = items.find((i) => i.product.id === product.id)
@@ -112,7 +113,7 @@ export function ProductCard({ product, shopPhone }: Props) {
             </div>
 
             <button
-              onClick={() => addItem(product)}
+              onClick={() => { addItem(product); onAddToCart?.() }}
               disabled={isOutOfStock}
               className={[
                 'flex items-center justify-center gap-2 text-sm font-semibold py-3 px-4 rounded-xl transition-all duration-300',

@@ -144,7 +144,7 @@ export function SettingsPage() {
             />
           </label>
           <div style={styles.row}>
-            <label style={{ ...styles.label, flex: 1 }}>
+            <label style={{ ...styles.label, flex: 1, minWidth: '140px' }}>
               Taxa básica de entrega (R$)
               <input
                 name="base_delivery_fee"
@@ -157,7 +157,7 @@ export function SettingsPage() {
                 placeholder="Ex: 5.00"
               />
             </label>
-            <label style={{ ...styles.label, flex: 1 }}>
+            <label style={{ ...styles.label, flex: 1, minWidth: '140px' }}>
               Preço por km (R$)
               <input
                 name="price_per_km"
@@ -170,7 +170,7 @@ export function SettingsPage() {
                 placeholder="Ex: 2.50"
               />
             </label>
-            <label style={{ ...styles.label, flex: 1 }}>
+            <label style={{ ...styles.label, flex: 1, minWidth: '140px' }}>
               Distância máxima (km)
               <input
                 name="max_delivery_distance_km"
@@ -202,11 +202,11 @@ export function SettingsPage() {
             {cepError && <span style={styles.error}>{cepError}</span>}
           </label>
           <div style={styles.row}>
-            <label style={{ ...styles.label, flex: 3 }}>
+            <label style={{ ...styles.label, flex: 3, minWidth: '180px' }}>
               Rua / Avenida
               <input name="street" type="text" value={form.street} onChange={handleChange} style={styles.input} />
             </label>
-            <label style={{ ...styles.label, flex: 1 }}>
+            <label style={{ ...styles.label, flex: 1, minWidth: '80px' }}>
               Número
               <input name="number" type="text" value={form.number} onChange={handleChange} style={styles.input} />
             </label>
@@ -216,11 +216,11 @@ export function SettingsPage() {
             <input name="neighborhood" type="text" value={form.neighborhood} onChange={handleChange} style={styles.input} />
           </label>
           <div style={styles.row}>
-            <label style={{ ...styles.label, flex: 3 }}>
+            <label style={{ ...styles.label, flex: 3, minWidth: '180px' }}>
               Cidade
               <input name="city" type="text" value={form.city} onChange={handleChange} style={styles.input} />
             </label>
-            <label style={{ ...styles.label, flex: 1 }}>
+            <label style={{ ...styles.label, flex: 1, minWidth: '70px' }}>
               Estado
               <input name="state" type="text" value={form.state} onChange={handleChange} style={styles.input} maxLength={2} placeholder="UF" />
             </label>
@@ -256,13 +256,13 @@ export function SettingsPage() {
 const styles = {
   header: { marginBottom: '24px' },
   title: { margin: 0 },
-  form: { display: 'flex' as const, flexDirection: 'column' as const, gap: '24px', maxWidth: '600px' },
+  form: { display: 'flex' as const, flexDirection: 'column' as const, gap: '24px', maxWidth: '600px', width: '100%' },
   section: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '24px', display: 'flex' as const, flexDirection: 'column' as const, gap: '14px' },
   sectionTitle: { margin: '0 0 4px', fontSize: '1rem', fontWeight: 600, color: '#111827' },
-  label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500 },
-  input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem' },
+  label: { display: 'flex' as const, flexDirection: 'column' as const, gap: '4px', fontSize: '0.875rem', fontWeight: 500, minWidth: 0 },
+  input: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', width: '100%', boxSizing: 'border-box' as const },
   textarea: { padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', resize: 'vertical' as const },
-  row: { display: 'flex' as const, gap: '12px' },
+  row: { display: 'flex' as const, gap: '12px', flexWrap: 'wrap' as const },
   hint: { fontWeight: 400, color: '#9ca3af', marginLeft: '8px' },
   error: { color: '#ef4444', fontSize: '0.85rem', margin: 0 },
   success: { color: '#16a34a', fontSize: '0.875rem', margin: 0 },

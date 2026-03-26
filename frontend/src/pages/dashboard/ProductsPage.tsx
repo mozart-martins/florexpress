@@ -81,8 +81,8 @@ export function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {products.map((product) => (
-                <tr key={product.id}>
+              {products.map((product, index) => (
+                <tr key={product.id} style={index % 2 === 0 ? styles.row : styles.rowAlt}>
                   <td style={styles.td}>
                     <div style={styles.productName}>{product.name}</div>
                     {product.description && <div style={styles.productDesc}>{product.description}</div>}
@@ -263,6 +263,8 @@ const styles = {
   table: { width: '100%', borderCollapse: 'collapse' as const, background: '#fff', borderRadius: '8px', overflow: 'hidden' as const },
   th: { padding: '12px 14px', textAlign: 'left' as const, fontSize: '0.8rem', fontWeight: 600, color: '#6b7280', borderBottom: '1px solid #e5e7eb', background: '#f9fafb' },
   td: { padding: '12px 14px', borderBottom: '1px solid #f3f4f6', fontSize: '0.875rem', verticalAlign: 'middle' as const },
+  row: { background: '#fff' },
+  rowAlt: { background: '#dcfce7' },
   productName: { fontWeight: 500 },
   productDesc: { color: '#9ca3af', fontSize: '0.8rem', marginTop: '2px' },
   stockControl: { display: 'flex' as const, alignItems: 'center' as const, gap: '8px' },

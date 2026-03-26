@@ -11,6 +11,7 @@ const GREEN = "#16a34a";
 const GREEN_DARK = "#15803d";
 const GREEN_LIGHT = "#dcfce7";
 const GREEN_MID = "#bbf7d0";
+const WHITE_ICON = "rgba(255,255,255,0.6)";
 
 export function CatalogPage() {
   const { shopSlug } = useParams<{ shopSlug: string }>();
@@ -101,15 +102,9 @@ export function CatalogPage() {
           </button>
         </div>
 
-        {/* Hero strip */}
-        <div style={styles.heroStrip}>
-          <p style={styles.heroText}>
-            🌿 Entrega no mesmo dia · Flores fresquinhas colhidas diariamente
-          </p>
-        </div>
-
         {/* Category filter */}
-        <div style={styles.categoryBar}>
+        <div style={styles.categoryBarWrapper}>
+          <div style={styles.categoryBar}>
           {categories.map((cat) => (
             <button
               key={cat}
@@ -122,6 +117,7 @@ export function CatalogPage() {
               {cat}
             </button>
           ))}
+          </div>
         </div>
       </header>
 
@@ -145,6 +141,7 @@ export function CatalogPage() {
                 key={product.id}
                 product={product}
                 shopPhone={shop?.phone ?? null}
+                onAddToCart={() => setCartOpen(true)}
               />
             ))}
           </div>
@@ -156,7 +153,7 @@ export function CatalogPage() {
         <div style={styles.footerInner}>
           <div style={styles.footerBrand}>
             <div style={styles.footerLogoRow}>
-              <Leaf size={18} color={GREEN} />
+              <Leaf size={18} color={WHITE_ICON} />
               <span style={styles.footerShopName}>{shop?.name}</span>
             </div>
           </div>
@@ -166,14 +163,14 @@ export function CatalogPage() {
 
             {address && (
               <div style={styles.contactItem}>
-                <MapPin size={15} color={GREEN} style={{ flexShrink: 0, marginTop: "2px" }} />
+                <MapPin size={15} color={WHITE_ICON} style={{ flexShrink: 0, marginTop: "2px" }} />
                 <span style={styles.contactText}>{address}</span>
               </div>
             )}
 
             {shop?.phone && (
               <div style={styles.contactItem}>
-                <Phone size={15} color={GREEN} style={{ flexShrink: 0 }} />
+                <Phone size={15} color={WHITE_ICON} style={{ flexShrink: 0 }} />
                 <a
                   href={`https://wa.me/55${shop.phone.replace(/\D/g, "")}`}
                   target="_blank"
@@ -187,7 +184,7 @@ export function CatalogPage() {
 
             {shop?.email && (
               <div style={styles.contactItem}>
-                <Mail size={15} color={GREEN} style={{ flexShrink: 0 }} />
+                <Mail size={15} color={WHITE_ICON} style={{ flexShrink: 0 }} />
                 <a href={`mailto:${shop.email}`} style={styles.contactLink}>
                   {shop.email}
                 </a>
@@ -227,7 +224,7 @@ const styles: Record<string, React.CSSProperties> = {
 
   /* Header */
   header: {
-    background: GREEN,
+    background: GREEN_DARK,
     boxShadow: "0 2px 12px rgba(22,163,74,0.25)",
   },
   headerInner: {
@@ -300,6 +297,10 @@ const styles: Record<string, React.CSSProperties> = {
     color: "rgba(255,255,255,0.92)",
     letterSpacing: "0.2px",
   },
+  categoryBarWrapper: {
+    background: GREEN,
+    width: "100%",
+  },
   categoryBar: {
     maxWidth: "1100px",
     margin: "0 auto",
@@ -366,17 +367,17 @@ const styles: Record<string, React.CSSProperties> = {
 
   /* Footer */
   footer: {
-    background: "#fff",
-    borderTop: `3px solid ${GREEN}`,
+    background: GREEN_DARK,
     marginTop: "auto",
   },
   footerInner: {
     maxWidth: "1100px",
     margin: "0 auto",
-    padding: "36px 20px 24px",
+    padding: "40px 20px 28px",
     display: "flex",
     gap: "48px",
     flexWrap: "wrap",
+    borderBottom: "1px solid rgba(255,255,255,0.12)",
   },
   footerBrand: {
     flex: "1 1 200px",
@@ -390,18 +391,18 @@ const styles: Record<string, React.CSSProperties> = {
   footerShopName: {
     fontSize: "1.1rem",
     fontWeight: 700,
-    color: "#111827",
+    color: "#fff",
   },
   footerContacts: {
     flex: "1 1 260px",
   },
   footerContactTitle: {
     margin: "0 0 14px",
-    fontSize: "0.9rem",
+    fontSize: "0.8rem",
     fontWeight: 700,
-    color: "#111827",
+    color: "rgba(255,255,255,0.5)",
     textTransform: "uppercase",
-    letterSpacing: "0.6px",
+    letterSpacing: "0.8px",
   },
   contactItem: {
     display: "flex",
@@ -411,23 +412,21 @@ const styles: Record<string, React.CSSProperties> = {
   },
   contactText: {
     fontSize: "0.85rem",
-    color: "#4b5563",
+    color: "rgba(255,255,255,0.75)",
     lineHeight: 1.5,
   },
   contactLink: {
     fontSize: "0.85rem",
-    color: GREEN,
+    color: GREEN_LIGHT,
     textDecoration: "none",
     fontWeight: 500,
   },
   footerBottom: {
-    background: GREEN_LIGHT,
-    borderTop: `1px solid ${GREEN_MID}`,
     textAlign: "center",
-    padding: "12px 20px",
+    padding: "14px 20px",
   },
   footerCopy: {
     fontSize: "0.78rem",
-    color: "#374151",
+    color: "rgba(255,255,255,0.4)",
   },
 };

@@ -11,10 +11,14 @@ export function OrderStatusBadge({ status }: Props) {
       style={{
         backgroundColor: ORDER_STATUS_COLORS[status],
         color: '#fff',
-        padding: '2px 10px',
+        padding: '0 10px',
         borderRadius: '9999px',
         fontSize: '0.75rem',
         fontWeight: 600,
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: '22px',
+        boxSizing: 'border-box',
       }}
     >
       {ORDER_STATUS_LABELS[status]}
@@ -32,10 +36,14 @@ export function PaymentStatusBadge({ status }: PaymentProps) {
       style={{
         backgroundColor: PAYMENT_STATUS_COLORS[status],
         color: '#fff',
-        padding: '2px 10px',
+        padding: '0 10px',
         borderRadius: '9999px',
         fontSize: '0.75rem',
         fontWeight: 600,
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: '22px',
+        boxSizing: 'border-box',
       }}
     >
       {PAYMENT_STATUS_LABELS[status]}
@@ -53,10 +61,14 @@ export function OrderTypeBadge({ type }: OrderTypeProps) {
       style={{
         backgroundColor: ORDER_TYPE_COLORS[type],
         color: '#fff',
-        padding: '2px 10px',
+        padding: '0 10px',
         borderRadius: '9999px',
         fontSize: '0.75rem',
         fontWeight: 600,
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: '22px',
+        boxSizing: 'border-box',
       }}
     >
       {ORDER_TYPE_LABELS[type]}

@@ -5,7 +5,7 @@ import type { OrderSummary, OrderStatus, PaymentStatus, DashboardShop } from '..
 import { OrderStatusBadge, PaymentStatusBadge, OrderTypeBadge } from '../../components/StatusBadges'
 import { usePolling } from '../../hooks/usePolling'
 import { formatCurrency, formatDate, formatTime } from '../../utils/format'
-import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../utils/labels'
+import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, ORDER_STATUS_COLORS } from '../../utils/labels'
 
 const ORDER_STATUSES: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']
 const PAYMENT_STATUSES: PaymentStatus[] = ['PENDING', 'PAID']
@@ -16,6 +16,7 @@ export function OrdersPage() {
   const [shop, setShop] = useState<DashboardShop | null>(null)
   const [orders, setOrders] = useState<OrderSummary[]>([])
   const [loading, setLoading] = useState(true)
+  const [copied, setCopied] = useState(false)
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('')
   const [paymentFilter, setPaymentFilter] = useState<PaymentStatus | ''>('')
   const [dateFilter, setDateFilter] = useState('')
@@ -34,6 +35,20 @@ export function OrdersPage() {
   useEffect(() => { fetchOrders() }, [fetchOrders])
   usePolling(fetchOrders, POLLING_INTERVAL_MS)
 
+  async function handleStatusChange(orderId: string, newStatus: OrderStatus) {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+    )
+    await dashboardOrdersApi.updateStatus(orderId, newStatus)
+  }
+
+  async function handleCopyUrl() {
+    if (!shop) return
+    await navigator.clipboard.writeText(`florexpress.com.br/${shop.slug}`)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   useEffect(() => {
     dashboardShopApi.get().then(setShop)
   }, [])
@@ -41,6 +56,19 @@ export function OrdersPage() {
   return (
     <div>
       {shop && <OnboardingChecklist shop={shop} />}
+      {shop && (
+        <div style={styles.shopUrlBox}>
+          <div style={styles.shopUrlRow}>
+            <span style={styles.shopUrlValue}>{`florexpress.com.br/${shop.slug}`}</span>
+            <button type="button" title={copied ? 'Copiado!' : 'Copiar link'} style={styles.copyBtn} onClick={handleCopyUrl}>
+              {copied
+                ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+              }
+            </button>
+          </div>
+        </div>
+      )}
       <div style={styles.header}>
         <h1 style={styles.title}>Pedidos</h1>
         <span style={styles.refreshHint}>Atualiza automaticamente a cada 20 segundos</span>
@@ -88,14 +116,42 @@ export function OrdersPage() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} style={styles.row}>
+              {orders.map((order, index) => (
+                <tr key={order.id} style={index % 2 === 0 ? styles.row : styles.rowAlt}>
                   <td style={styles.td}>#{order.order_number}</td>
                   <td style={styles.td}>{order.receiver_name ?? 'Retirada na loja'}</td>
                   <td style={styles.td}>{formatDate(order.delivery_date)} {formatTime(order.delivery_time)}</td>
                   <td style={styles.td}><OrderTypeBadge type={order.order_type} /></td>
                   <td style={styles.td}>{formatCurrency(order.total_amount)}</td>
-                  <td style={styles.td}><OrderStatusBadge status={order.status} /></td>
+                  <td style={styles.td}>
+                    <select
+                      value={order.status}
+                      onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                      style={{
+                        background: ORDER_STATUS_COLORS[order.status],
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: '9999px',
+                        padding: '0 10px',
+                        height: '22px',
+                        boxSizing: 'border-box' as const,
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        appearance: 'none' as const,
+                        WebkitAppearance: 'none' as const,
+                        MozAppearance: 'none' as const,
+                        margin: 0,
+                        outline: 'none',
+                        display: 'inline-block',
+                        verticalAlign: 'middle',
+                      }}
+                    >
+                      {ORDER_STATUSES.map((s) => (
+                        <option key={s} value={s}>{ORDER_STATUS_LABELS[s]}</option>
+                      ))}
+                    </select>
+                  </td>
                   <td style={styles.td}><PaymentStatusBadge status={order.payment_status} /></td>
                   <td style={styles.td}>
                     <button onClick={() => navigate(`/dashboard/pedidos/${order.id}`)} style={styles.detailBtn}>
@@ -124,8 +180,14 @@ const styles = {
   table: { width: '100%', borderCollapse: 'collapse' as const, background: '#fff', borderRadius: '8px', overflow: 'hidden' as const },
   th: { padding: '12px 14px', textAlign: 'left' as const, fontSize: '0.8rem', fontWeight: 600, color: '#6b7280', borderBottom: '1px solid #e5e7eb', background: '#f9fafb' },
   td: { padding: '12px 14px', borderBottom: '1px solid #f3f4f6', fontSize: '0.875rem' },
-  row: { cursor: 'default' },
+  row: { cursor: 'default' as const, background: '#fff' },
+  rowAlt: { cursor: 'default' as const, background: '#dcfce7' },
   detailBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.8rem' },
+  shopUrlBox: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '12px 16px', display: 'inline-flex' as const, flexDirection: 'column' as const, gap: '4px', marginBottom: '16px' },
+  shopUrlLabel: { fontSize: '0.75rem', fontWeight: 600, color: '#15803d', textTransform: 'uppercase' as const, letterSpacing: '0.05em' },
+  shopUrlRow: { display: 'flex' as const, alignItems: 'center' as const, gap: '8px' },
+  shopUrlValue: { fontSize: '0.95rem', color: '#111827', flex: 1 },
+  copyBtn: { background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', padding: '4px', display: 'flex' as const, alignItems: 'center' as const },
 }
 
 function OnboardingChecklist({ shop }: { shop: DashboardShop }) {
